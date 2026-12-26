@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <style>
     :root {
       --bg-dark: #251314;
@@ -43,6 +43,8 @@
     #three-container {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 1;
       touch-action: none;
       cursor: grab;
@@ -132,7 +134,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(max(10px, env(safe-area-inset-top)) + 48px) 14px max(14px, env(safe-area-inset-bottom));
+      padding: calc(max(10px, env(safe-area-inset-top)) + 48px) 14px max(12px, env(safe-area-inset-bottom));
       pointer-events: none;
       transition: opacity 0.4s ease, transform 0.4s ease;
     }
@@ -154,27 +156,27 @@
       font-size: 12px;
       letter-spacing: 5px;
       color: #f3d7a3;
-      margin-bottom: 8px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      margin-bottom: 6px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
       font-weight: 700;
     }
     .topic-grid {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
     }
     .topic-chip {
-      background: rgba(34, 16, 16, 0.82);
+      background: rgba(34, 16, 16, 0.86);
       border: 2px solid #7d5b33;
       color: #f6e3c2;
       border-radius: 999px;
-      padding: 6px 14px;
+      padding: 6px 13px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.18s ease;
-      box-shadow: 0 3px 0 rgba(0,0,0,0.65);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.65);
     }
     .topic-chip.active {
       background: linear-gradient(180deg, #cf2c2c 0%, #8f1616 100%);
@@ -184,27 +186,26 @@
       box-shadow: 0 3px 0 #3a0808, 0 0 12px rgba(245, 201, 105, 0.45);
     }
 
-    /* 綜合運勢對話框 */
+    /* 綜合運勢對話框（僅綜合運勢顯示，其他主題自動收起） */
     .wish-box-wrap {
-      margin-top: 10px;
-      background: rgba(30, 13, 13, 0.86);
+      margin-top: 8px;
+      background: rgba(30, 13, 13, 0.88);
       border: 2px solid var(--gold);
-      border-radius: 16px;
-      padding: 10px 12px;
-      box-shadow: 0 5px 0 rgba(0,0,0,0.65);
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(6px);
-      transition: all 0.25s ease;
       text-align: left;
     }
     .wish-box-wrap.collapsed {
-      display: none;
+      display: none !important;
     }
     .wish-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-      font-size: 12px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
       color: var(--gold);
       font-weight: 700;
     }
@@ -220,17 +221,17 @@
     }
     #wish-input {
       width: 100%;
-      min-height: 58px;
-      max-height: 100px;
+      min-height: 48px;
+      max-height: 82px;
       resize: none;
-      background: rgba(255, 248, 231, 0.95);
+      background: rgba(255, 248, 231, 0.96);
       color: #2b1512;
       border: 2px solid #b58336;
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 6px 9px;
+      font-size: 12.5px;
       font-family: 'Noto Sans TC', sans-serif;
-      line-height: 1.45;
+      line-height: 1.4;
       outline: none;
       user-select: text;
     }
@@ -242,7 +243,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 5px;
+      margin-top: 4px;
       font-size: 11px;
       color: #e6cca0;
     }
@@ -262,23 +263,23 @@
       margin: 6px auto 0;
       background: #fffdf5;
       color: #341612;
-      border: 3px solid var(--anime-border);
-      border-radius: 18px;
-      padding: 7px 14px;
-      font-size: 12.5px;
+      border: 2.5px solid var(--anime-border);
+      border-radius: 16px;
+      padding: 5px 12px;
+      font-size: 12px;
       font-weight: 800;
       text-align: center;
-      box-shadow: 0 4px 0 var(--anime-border);
+      box-shadow: 0 3px 0 var(--anime-border);
       position: relative;
       animation: floatBubble 2.4s ease-in-out infinite;
     }
     .chibi-bubble::after {
       content: "";
       position: absolute;
-      bottom: -10px;
+      bottom: -9px;
       left: 50%;
       transform: translateX(-50%);
-      border-width: 10px 8px 0;
+      border-width: 9px 7px 0;
       border-style: solid;
       border-color: var(--anime-border) transparent transparent;
     }
@@ -296,11 +297,11 @@
     }
 
     .spirit-meter-wrap {
-      background: rgba(24, 10, 10, 0.78);
+      background: rgba(24, 10, 10, 0.8);
       border: 2px solid #966b32;
       border-radius: 99px;
       height: 14px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       overflow: hidden;
       position: relative;
     }
@@ -323,24 +324,24 @@
     }
 
     .guide-banner {
-      background: linear-gradient(90deg, rgba(140, 24, 24, 0.15), rgba(168, 29, 29, 0.85), rgba(140, 24, 24, 0.15));
+      background: linear-gradient(90deg, rgba(140, 24, 24, 0.18), rgba(168, 29, 29, 0.88), rgba(140, 24, 24, 0.18));
       border-top: 1px solid rgba(245, 201, 105, 0.5);
       border-bottom: 1px solid rgba(245, 201, 105, 0.5);
-      padding: 8px 12px;
+      padding: 6px 10px;
       text-align: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       border-radius: 10px;
     }
     .guide-main {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: #fff3d1;
-      text-shadow: 0 2px 3px rgba(0,0,0,0.8);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
     }
     .guide-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #ffd982;
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .action-row {
@@ -353,7 +354,7 @@
       border: 3px solid var(--gold);
       color: #fff9e8;
       border-radius: 16px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       font-family: 'Noto Serif TC', serif;
       font-size: 19px;
       font-weight: 900;
@@ -376,8 +377,8 @@
       border: 2.5px solid var(--gold);
       color: var(--gold);
       border-radius: 16px;
-      padding: 10px 10px;
-      font-size: 13px;
+      padding: 8px 10px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 5px 0 #140807;
@@ -402,7 +403,7 @@
       text-align: center;
       font-size: 11px;
       color: #dfbe89;
-      margin-top: 7px;
+      margin-top: 6px;
       opacity: 0.9;
     }
 
@@ -411,7 +412,7 @@
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: rgba(18, 7, 8, 0.78);
+      background: rgba(18, 7, 8, 0.8);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -459,7 +460,7 @@
     }
     .scroll-date-badge {
       font-size: 11px;
-      background: rgba(0,0,0,0.35);
+      background: rgba(0, 0, 0, 0.35);
       color: #ffe8b3;
       padding: 3px 9px;
       border-radius: 99px;
@@ -500,7 +501,7 @@
       line-height: 1.05;
       color: #fff6dc;
       border: 3px solid #f7cf74;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
     }
     .seal-stamp.good { background: linear-gradient(180deg, #c92620, #8a110e); }
     .seal-stamp.mid { background: linear-gradient(180deg, #c47e18, #8c5209); }
@@ -543,7 +544,6 @@
       padding: 14px 12px;
       text-align: center;
       margin-bottom: 14px;
-      position: relative;
     }
     .poem-line {
       font-family: 'Noto Serif TC', serif;
@@ -656,7 +656,7 @@
       background: linear-gradient(135deg, #d62976 0%, #fa7e1e 55%, #25d366 100%);
       color: #ffffff;
       border-color: #59162e;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     }
     .footer-btn.png {
       background: linear-gradient(180deg, #3c5a99, #243b6b);
@@ -696,7 +696,7 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.8);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8);
     }
     .png-modal-title {
       font-family: 'Noto Serif TC', serif;
@@ -716,7 +716,7 @@
       max-height: 58vh;
       border-radius: 12px;
       border: 2px solid rgba(245, 201, 105, 0.65);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       object-fit: contain;
       user-select: auto;
       -webkit-touch-callout: default;
@@ -731,7 +731,7 @@
     /* 飄浮提示 Toast */
     #toast {
       position: fixed;
-      top: 72px;
+      top: 68px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       z-index: 50;
@@ -745,7 +745,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
       white-space: nowrap;
       max-width: 92vw;
       overflow: hidden;
@@ -818,8 +818,8 @@
       <div class="action-row">
         <button id="btn-shake" class="btn-primary" type="button">搖 籤</button>
         <button id="btn-gyro" class="btn-gyro" type="button">
-          <span>📱 啟用搖晃求籤</span>
-          <span style="font-size:10px;opacity:0.85;" id="gyro-sub">手機陀螺儀感應</span>
+          <span id="gyro-title">📱 搖晃手機求籤</span>
+          <span style="font-size:10px;opacity:0.88;" id="gyro-sub">正在自動開啟陀螺儀…</span>
         </button>
       </div>
       <div class="mini-tip">💡 小彩蛋：點擊神壇兩旁的「黃金風車」或「Q版車公」可以轉運互動！</div>
@@ -904,106 +904,108 @@
     /* =========================================================================
        一、正宗沙田車公廟 96 支靈籤資料庫
        上籤：35 支｜中籤：44 支｜下籤：17 支（共 96 支）
-       格式：[編號, 等第('上'|'中'|'下'), 吉凶印章, 四字籤題, 完整四句籤文, 五行屬性]
        ========================================================================= */
     const CHE_KUNG_LOTS = [
-     ,
-     ,
-     ,
-     ,
-     ,
-      ,
-,
-     ,
-     ,
-     ,
-     ,
-     ,
-     ,
-     ,
-,
-     ,
-     ,
-     ,
-     ,
-     ,
-     ,
-     ,
-     ,
-     ,
-     ,
-      ,,
-,
-,
-     ,
-     ,
-     ,
-,
-     ,
-     ,
-     ,
-     ,
-      [38, '中', '小吉', '務實自守．莫逞英豪', '人板高枝求真菜，我向低邊拾芥薑；媚奧不如去媚灶，莫教步獵逞英豪。', '木'],
- [39, '下', '中凶', '急浪行舟．靠岸為穩', '忽遇舟楫過前灘，穩處還須岸裡行；恐怕一時風浪急，方知進退兩頭難。', '水'],
-      [40, '上', '大吉', '人和福至．門前聽音', '神有靈簽實報君，人和終是福來臨；雞鳴犬吠三更起，早向門前聽好音。', '木'],
-      [41, '中', '小凶', '迎難而上．莫畏辛勞', '攝衣欲過灘頭海，轉計回來怕濕身；人若不信辛苦事，何能取得保安寧。', '水'],
-      [42, '中', '小吉', '披星勤勞．天賜恩澤', '前者披星帶月來，多方魚獵未思回；今朝天上加恩澤，自有麟兒現出來。', '火'],
-      [43, '下', '大凶', '認清方向．及早止損', '赴海灘頭不復回，問名問利總成灰；洛陽人道花如錦，能有逢春幾度開。', '水'],
-      [44, '上', '大吉', '拜將登壇．海晏河清', '壇為皇朝拜將登，登壇便把令來行；海晏河清民安樂，不勞甲冑也太平。', '金'],
-      [45, '中', '小凶', '未雨綢繆．防患未然', '下手須教一酌先，世情局面苦徒然；積薪歷火非無事，識者能知火未燃。', '火'],
-      [46, '上', '大吉', '根深蒂固．是非自明', '根深不懼風搖動，流濁誰知原是清；官有正條民有理，何愁無事不分明。', '木'],
-      [47, '中', '小吉', '明辨真偽．心不昧昏', '看破凡塵世上人，真假分明豈昧昏；若能識得神仙化，分明天地有鬼神。', '金'],
-      [48, '上', '中吉', '福人相合．青雲得路', '問卜求神禮地仙，偏陪先宅福人邊；福人必定相和合，自有神槎上九天。', '土'],
- [49, '下', '大凶', '來路不明．泥牆難扶', '來路明兮復不明，不明莫要與他真；泥牆傾跌還城土，縱然神扶也難行。', '土'],
-      [50, '上', '中吉', '久困逢生．絕處有方', '困甚離家歲月長，失群孤雁正思量；馬牛不及終須及，縱事無方卻有方。', '金'],
-      [51, '中', '小凶', '待時而動．勿耗根基', '事業求謀且待時，若然亂動失原機；馬行千里須防倦，遠病年深不可醫。', '火'],
-      [52, '中', '小凶', '貌合神離．慎察人心', '形影相似兩殊心，曲盡醒來假作真；救得蟲兒成蜂子，也知同類不同心。', '木'],
-      [53, '中', '小吉', '夢兆成真．遠信將至', '睽別家園歲月多，不知家內若如何；昨宵一夢真端的，今日人傳信不訛。', '水'],
- [54, '中', '小凶', '緩行養心．免受情傷', '犯著傷情人更傷，不須投處不相量；請君休認前程急，任你風高任你狂。', '火'],
-      [55, '中', '小凶', '莫信甜言．守拙為安', '者也之乎助語詞，人間美事休相資；古來奸詐多甜語，誰知虛誇實出奇。', '水'],
-      [56, '中', '小吉', '積少成多．勤勞興業', '考搜前時古與今，興民創業在勞心；莫嫌微寡須勤力，積少成多自古云。', '土'],
-      [57, '上', '大吉', '膽氣雄壯．邪魔拱伏', '掠地收弓膽氣雄，衣冠脫罷志猶衝；小鬼邪魔皆拱伏，此時誰敢與爭功。', '金'],
-      [58, '中', '小凶', '臨機三思．戒貪守義', '臨機亦要細思量，妄作妄為欠主張；見利自然無計義，貪心不道能久長。', '金'],
-      [59, '上', '中吉', '名利雙成．修行為本', '名也成時利也成，原來教子在窮經；若然不積修行路，縱有名利亦恐傾。', '木'],
-      [60, '上', '大吉', '賢路晴明．金榜萬古', '賢路晴明此日開，三千才子赴京臺；人逢亨通知如意，金榜標名萬古傳。', '火'],
-      [61, '上', '大吉', '佳音轉運．篤志興家', '傳來信息果無差，轉運時來自興家；篤志雲程須著力，何須今日問榮華。', '木'],
-      [62, '下', '中凶', '遠圖徒勞．慎防疲憊', '聞道他鄉風景好，爭名奪利逞英豪；只防路遠波濤急，馬倦人疲枉自勞。', '水'],
- [63, '中', '小吉', '苦學精虔．功成亨利', '吾人學業更精虔，苦學勞心得自然；一貫求來需著力，功成亨利萬年傳。', '木'],
-      [64, '上', '大吉', '初心得報．日增榮光', '拜受皇恩日增榮，從今天下始知聞；因何得此無疆休，只為當年一本心。', '火'],
-      [65, '下', '中凶', '放下執迷．修心自悟', '清閒西天路已多，世人休要念彌陀；慈航縱有難相引，何必苦苦問如何。', '金'],
- [66, '上', '大吉', '真金歷火．正道青天', '真金不怕火來鍛，性堅何懼小人言；只管秉心行正道，舉頭三尺有青天。', '金'],
- [67, '上', '大吉', '帥旗高舉．爵祿加增', '帥府將旗日月高，排兵擺陣逞英豪；萬里行令皆拱伏，何愁壽祿不加增。', '火'],
- [68, '下', '大凶', '花殘月缺．防驟風雨', '天暗雲遮月正中，好花當景遇狂風；若然待得風雲淨，月缺花殘總是空。', '木'],
-      [69, '中', '小凶', '真假難分．靜觀其變', '真似假時假似真，弄假成真那曉因；世人難識真和假，真假如何兩不分。', '水'],
-      [70, '上', '中吉', '潛修待節．一鳴驚人', '形影飄蕩入山林，困苦如今未出身；逢得清明佳節至，不超群處也超群。', '木'],
-      [71, '上', '大吉', '龍吟虎嘯．風雲際會', '龍吟溪外水自甘，虎笑崗中去復還；境傑風雲能際會，地靈潮障兩相參。', '水'],
- [72, '上', '大吉', '丹鳳朝陽．修福啟祥', '丹鳳飛舞去潮陽，大展翔毛彩色香；來儀偏向仁者宅，修福自然啟禎祥。', '火'],
-      [73, '上', '大吉', '並蒂奇花．獻瑞換錦', '沼上開花連李枝，果結並頭也出奇；莫將瑞物來輕視，可獻君王換錦衣。', '木'],
-      [74, '下', '中凶', '景美時寒．暫宜收線', '江心明月影澄清，風和浪靜可怡情；夜冷江寒魚不餌，星月雙輝卷釣綸。', '水'],
- [75, '上', '大吉', '耕讀並進．利亨名揚', '肆業求謀各有方，朝為田舍暮為皇；田可耕時書可讀，自然利亨有名揚。', '土'],
-      [76, '中', '小凶', '世情反覆．慎擇盟友', '人情反覆似波濤，勿謂金蘭結義高；上古守明不重利，囊空不見舊戰友。', '水'],
-      [77, '中', '小吉', '根深耐寒．春來復蘇', '夏賞綠荷實柳蒲，秋來枝葉先焦枯；時人莫道根蒂淺，直待春來也後蘇。', '木'],
-      [78, '下', '大凶', '山高水阻．進退維艱', '尋春子弟過江山，進退不得半道難；峰高海闊崎嶇阻，望斷江河未得還。', '土'],
-      [79, '上', '大吉', '忠良掌印．福蔭子孫', '致身事主以忠良，承恩奉簡掌封疆；勳成帶俸歸田日，福集兒孫奕世昌。', '土'],
- [80, '下', '中凶', '烏雲風霜．忍耐前行', '烏雲遮蓋影無光，夜伴行人心自忙；待得雲開風景好，程途艱險又風霜。', '水'],
-      [81, '上', '大吉', '知己貴人．明月照臺', '酒逢知己千杯少，話不投機半句多；偶遇貴人相會敘，窗開明月照書臺。', '水'],
-      [82, '下', '大凶', '時運未通．靜守避殃', '心中日復自思量，時運未通怎主張；進退難為無定處，恐防患禍與災殃。', '土'],
-      [83, '下', '大凶', '逆浪打頭．下帆保穩', '掛帆順水上揚州，半途頗耐浪打頭；實力撐持難寸進，劃槳下帆舟難走。', '水'],
-      [84, '上', '中吉', '警覺防小．萬事亨通', '司晨守夜犬與雞，防範小人吠與啼；既有靈音來相報，萬事亨通任你為。', '金'],
-      [85, '中', '小凶', '擇人而語．勿費苦心', '七絃揮操響叮噹，錯向愚夫襯鄙腔；琴音原不入牛耳，褐衣豈對綠衣郎。', '金'],
-      [86, '中', '小凶', '石田畫餅．切忌虛功', '石田為業喜非常，畫餅將來未見香；怎曉田耕耘不得，那知餅食不充腸。', '土'],
-      [87, '上', '大吉', '麟現河清．風調雨順', '麟現河清出聖賢，君王有道樂堯天；國泰民安呈瑞氣，風調雨順慶太平。', '木'],
-      [88, '下', '中凶', '樹大招風．慎防讒言', '營謀名利極風光，徒被小人道短長；舌劍唇槍言不是，暗燒銀燭自悲傖。', '火'],
-      [89, '中', '小吉', '行德公平．捨財聚福', '兒孫福澤暗中迷，山莊緣份恐相虧；若行大德公平事，不惜囊金始可為。', '土'],
-      [90, '上', '大吉', '天賜福祿．魚龍變化', '妻財子祿出乎天，闔家和順是前緣；東君不曰魚龍化，自然瓜瓞福綿綿。', '水'], [91, '中', '小凶', '戒貪知足．得失隨緣', '得失生成怎奈何，且將貪字早收科；富貴追求求不得，縱然求得也無多。', '金'],
-      [92, '中', '小吉', '秉公處事．福自天來', '人生何在逞英豪，天理人情只要公；天眼恢恢疏不漏，定然作福福來縱。', '火'],
-      [93, '上', '大吉', '光明正大．大興大隆', '光明正大萬事通，遂懷如意大興隆；福祿綿長多喜色，榮華富貴樂無窮。', '火'],
-      [94, '下', '大凶', '陰陽倒置．徒勞奔波', '雞公閉口雞母啼，紫袍換脫素袍歸；名利倒顛心意急，空遊南北過東西。', '金'], [95, '下', '大凶', '盛出空歸．嚴守資本', '駟馬高車出遠途，今朝赤腳返回廬；莫非不第人還井，亦似經營乏本歸。', '金'],
-      [96, '中', '小吉', '淘沙見金．守正無懼', '山水相逢淘沙金，性堅何誤小人言；只管秉心行正道，舉頭三尺有神前。', '金']
+      { n: 1, g: '上', s: '大吉', m: '狀元及第．春風得意', p: '帥靈地傑逞英豪，一箭分明點大敖；得意春風攜滿袖，馬頭聲唱狀元高。', e: '火' },
+      { n: 2, g: '上', s: '大吉', m: '神祈報喜．鼎甲登科', p: '指日神祈實報君，果然一試受皇恩；分明經濟亞魁客，依定朝中鼎甲人。', e: '火' },
+      { n: 3, g: '上', s: '大吉', m: '五行分定．探花及第', p: '五行分定不須忙，名利前程有主張；聞得京邦風景好，待君作個探花郎。', e: '木' },
+      { n: 4, g: '中', s: '小吉', m: '積善成福．禍自潛消', p: '福無私與皆天賜，禍不空生自有招；一片婆心能積善，自然福長禍潛消。', e: '土' },
+      { n: 5, g: '上', s: '大吉', m: '將勇兵強．凱旋報捷', p: '將勇兵強誰敢當，出征必勝世無雙；一鼓功成歸捷報，凱旋歌唱喜昂昂。', e: '金' },
+      { n: 6, g: '中', s: '小吉', m: '誠敬感神．靜守待時', p: '立石為神自有靈，須知誠敬盡其情；世人不信神和鬼，作甚雷霆動鼓聲。', e: '土' },
+      { n: 7, g: '中', s: '小吉', m: '清閒是福．無須外求', p: '笑道神仙君不信，燒丹煉藥苦勞心；清閒乃是神仙樂，何必蓬萊山上尋。', e: '木' },
+      { n: 8, g: '上', s: '中吉', m: '大器晚成．衣錦還鄉', p: '大器何憂不晚成，如今且作少年人；曾記買臣當日困，及後還鄉衣錦榮。', e: '土' },
+      { n: 9, g: '上', s: '大吉', m: '威振四方．天下泰平', p: '將軍如虎馬如龍，赫赫聲聲威達戎；天下泰平民安樂，聖朝有道佐良臣。', e: '金' },
+      { n: 10, g: '上', s: '大吉', m: '重權在握．著力當前', p: '軍民重權歸一握，大榮大辱在今朝；必須著力當前去，莫作尋常一樣看。', e: '火' },
+      { n: 11, g: '中', s: '小吉', m: '威人威己．順道而行', p: '威人威威不是威，只當著力有箴規；白登曾起高皇閣，終被張良守舊圍。', e: '金' },
+      { n: 12, g: '中', s: '小凶', m: '莫信讒言．明哲保身', p: '當時何用嗟韓信，用處終須悟漢王；不識讒言能害己，到頭還解是張良。', e: '水' },
+      { n: 13, g: '中', s: '小凶', m: '明辨是非．正氣長存', p: '持齋受戒須精致，盛積爐煙薦聖賢；香火滿堂皆顯應，何勞經卷往西天。', e: '火' },
+      { n: 14, g: '中', s: '小吉', m: '公道存心．風霜不侵', p: '鉞能罰惡明天憲，善能禎祥惡災殃；公道但存方寸地，那有驟雨烈風霜。', e: '金' },
+      { n: 15, g: '中', s: '小凶', m: '留材待春．切忌盲尋', p: '斧斤持以入山林，未得之時那處尋；損了良材失卻力，獻君留住待春臨。', e: '木' },
+      { n: 16, g: '上', s: '中吉', m: '福人自當．無懼短長', p: '惡強無如惡者強，福者自是福人當；人來計害還自害，不怕旁人說短長。', e: '火' },
+      { n: 17, g: '中', s: '小凶', m: '居安思危．慎言避禍', p: '猛將常作困將看，無事當作有事看；閉門深藏三寸舌，是非欲入自無門。', e: '金' },
+      { n: 18, g: '中', s: '小凶', m: '禍由自招．修德避險', p: '君不須防人不肖，眼前鬼卒皆為妖；秦王徒把長城築，禍去禍來因自招。', e: '土' },
+      { n: 19, g: '中', s: '小吉', m: '辨正去邪．天地共知', p: '何為邪鬼何為神，神鬼如何兩不分；但管信邪修正外，何愁天地不知聞。', e: '水' },
+      { n: 20, g: '中', s: '小吉', m: '積善有功．天眼恢恢', p: '魂逍魄爽氣為真，身似如來妙色新；天眼恢恢臨坐下，不虧積善有功人。', e: '土' },
+      { n: 21, g: '中', s: '小吉', m: '寸土寸金．守成惜福', p: '頃畝之田歲月深，祖宗創積到於今；勸君勿論多和少，寸土原來一寸金。', e: '土' },
+      { n: 22, g: '中', s: '小凶', m: '觀善察惡．見利思義', p: '刻木之夫不可親，當於善惡上觀人；但凡見利莫忘義，須向仁中慮不仁。', e: '木' },
+      { n: 23, g: '中', s: '小凶', m: '虛華難久．返璞歸真', p: '花開今已結成果，富貴榮華終到老；君子小人相會合，萬事清吉莫煩惱。', e: '木' },
+      { n: 24, g: '中', s: '小吉', m: '生前積德．後福綿長', p: '生前不作虧心事，只合人間享太平；莫道蒼天無報應，善惡到頭終有明。', e: '土' },
+      { n: 25, g: '上', s: '大吉', m: '困龍得水．際會風雲', p: '困龍莫道無伸處，際會風雲上九重；待得一朝雷雨動，騰雲駕霧顯神通。', e: '水' },
+      { n: 26, g: '中', s: '小吉', m: '守己安分．靜待轉機', p: '事到頭來不自由，何須苦苦費心籌；且將凡事寬心過，自有清風解百憂。', e: '水' },
+      { n: 27, g: '下', s: '中凶', m: '切忌貪急．步步為營', p: '君不須防人不肖，眼前鬼卒皆為妖；若然妄動生枝節，退守平安免禍招。', e: '水' },
+      { n: 28, g: '中', s: '小吉', m: '花落復開．順時而動', p: '東方月上正嬋娟，頃刻雲遮月半邊；莫道圓時還又缺，須教缺處復重圓。', e: '金' },
+      { n: 29, g: '中', s: '小吉', m: '平穩度日．和氣生財', p: '何勞鼓瑟更吹笙，寸步如登萬里程；彼此懷疑不相信，休將私意起紛爭。', e: '木' },
+      { n: 30, g: '上', s: '大吉', m: '魂清志堅．榮華自至', p: '魂清志正氣沖天，雲散月明照大千；萬事亨通無阻礙，貴人指引福綿綿。', e: '火' },
+      { n: 31, g: '中', s: '小吉', m: '勤儉持家．漸入佳境', p: '花開結子一半枯，可惜今年汝虛度；漸漸日落西山去，勸君不用向前途。', e: '木' },
+      { n: 32, g: '下', s: '大凶', m: '前途多阻．守靜避災', p: '聞道遠行多阻隔，風波險惡未宜前；不如暫守家園穩，靜待雲開見碧天。', e: '水' },
+      { n: 33, g: '下', s: '中凶', m: '防微杜漸．慎選良朋', p: '石藏美玉在中心，得指何須向外尋；直待高人來剖析，恰如靈雨滌煩襟。', e: '土' },
+      { n: 34, g: '上', s: '大吉', m: '春回大地．萬象更新', p: '春來花發映陽臺，萬紫千紅次第開；從此家門添喜氣，貴人扶助福星來。', e: '木' },
+      { n: 35, g: '中', s: '小吉', m: '先難後易．堅守初心', p: '天福善人無不應，須知積德是良謀；莫因暫困生嗟怨，雨過天晴樂未休。', e: '土' },
+      { n: 36, g: '中', s: '小吉', m: '問心無愧．自有神護', p: '問君何事苦憂煎，善惡分明在目前；但守正途行坦道，自然安樂慶長年。', e: '金' },
+      { n: 37, g: '上', s: '中吉', m: '眠羊臥虎．柔中制勝', p: '不見眠羊臥虎皮，誰知百獸莫相欺；一朝虎失羊仍在，咀嚼還依伏虎時。', e: '土' },
+      { n: 38, g: '中', s: '小吉', m: '務實自守．莫逞英豪', p: '人板高枝求真菜，我向低邊拾芥薑；媚奧不如去媚灶，莫教步獵逞英豪。', e: '木' },
+      { n: 39, g: '下', s: '中凶', m: '急浪行舟．靠岸為穩', p: '忽遇舟楫過前灘，穩處還須岸裡行；恐怕一時風浪急，方知進退兩頭難。', e: '水' },
+      { n: 40, g: '上', s: '大吉', m: '人和福至．門前聽音', p: '神有靈簽實報君，人和終是福來臨；雞鳴犬吠三更起，早向門前聽好音。', e: '木' },
+      { n: 41, g: '中', s: '小凶', m: '迎難而上．莫畏辛勞', p: '攝衣欲過灘頭海，轉計回來怕濕身；人若不信辛苦事，何能取得保安寧。', e: '水' },
+      { n: 42, g: '中', s: '小吉', m: '披星勤勞．天賜恩澤', p: '前者披星帶月來，多方魚獵未思回；今朝天上加恩澤，自有麟兒現出來。', e: '火' },
+      { n: 43, g: '下', s: '大凶', m: '認清方向．及早止損', p: '赴海灘頭不復回，問名問利總成灰；洛陽人道花如錦，能有逢春幾度開。', e: '水' },
+      { n: 44, g: '上', s: '大吉', m: '拜將登壇．海晏河清', p: '壇為皇朝拜將登，登壇便把令來行；海晏河清民安樂，不勞甲冑也太平。', e: '金' },
+      { n: 45, g: '中', s: '小凶', m: '未雨綢繆．防患未然', p: '下手須教一酌先，世情局面苦徒然；積薪歷火非無事，識者能知火未燃。', e: '火' },
+      { n: 46, g: '上', s: '大吉', m: '根深蒂固．是非自明', p: '根深不懼風搖動，流濁誰知原是清；官有正條民有理，何愁無事不分明。', e: '木' },
+      { n: 47, g: '中', s: '小吉', m: '明辨真偽．心不昧昏', p: '看破凡塵世上人，真假分明豈昧昏；若能識得神仙化，分明天地有鬼神。', e: '金' },
+      { n: 48, g: '上', s: '中吉', m: '福人相合．青雲得路', p: '問卜求神禮地仙，偏陪先宅福人邊；福人必定相和合，自有神槎上九天。', e: '土' },
+      { n: 49, g: '下', s: '大凶', m: '來路不明．泥牆難扶', p: '來路明兮復不明，不明莫要與他真；泥牆傾跌還城土，縱然神扶也難行。', e: '土' },
+      { n: 50, g: '上', s: '中吉', m: '久困逢生．絕處有方', p: '困甚離家歲月長，失群孤雁正思量；馬牛不及終須及，縱事無方卻有方。', e: '金' },
+      { n: 51, g: '中', s: '小凶', m: '待時而動．勿耗根基', p: '事業求謀且待時，若然亂動失原機；馬行千里須防倦，遠病年深不可醫。', e: '火' },
+      { n: 52, g: '中', s: '小凶', m: '貌合神離．慎察人心', p: '形影相似兩殊心，曲盡醒來假作真；救得蟲兒成蜂子，也知同類不同心。', e: '木' },
+      { n: 53, g: '中', s: '小吉', m: '夢兆成真．遠信將至', p: '睽別家園歲月多，不知家內若如何；昨宵一夢真端的，今日人傳信不訛。', e: '水' },
+      { n: 54, g: '中', s: '小凶', m: '緩行養心．免受情傷', p: '犯著傷情人更傷，不須投處不相量；請君休認前程急，任你風高任你狂。', e: '火' },
+      { n: 55, g: '中', s: '小凶', m: '莫信甜言．守拙為安', p: '者也之乎助語詞，人間美事休相資；古來奸詐多甜語，誰知虛誇實出奇。', e: '水' },
+      { n: 56, g: '中', s: '小吉', m: '積少成多．勤勞興業', p: '考搜前時古與今，興民創業在勞心；莫嫌微寡須勤力，積少成多自古云。', e: '土' },
+      { n: 57, g: '上', s: '大吉', m: '膽氣雄壯．邪魔拱伏', p: '掠地收弓膽氣雄，衣冠脫罷志猶衝；小鬼邪魔皆拱伏，此時誰敢與爭功。', e: '金' },
+      { n: 58, g: '中', s: '小凶', m: '臨機三思．戒貪守義', p: '臨機亦要細思量，妄作妄為欠主張；見利自然無計義，貪心不道能久長。', e: '金' },
+      { n: 59, g: '上', s: '中吉', m: '名利雙成．修行為本', p: '名也成時利也成，原來教子在窮經；若然不積修行路，縱有名利亦恐傾。', e: '木' },
+      { n: 60, g: '上', s: '大吉', m: '賢路晴明．金榜萬古', p: '賢路晴明此日開，三千才子赴京臺；人逢亨通知如意，金榜標名萬古傳。', e: '火' },
+      { n: 61, g: '上', s: '大吉', m: '佳音轉運．篤志興家', p: '傳來信息果無差，轉運時來自興家；篤志雲程須著力，何須今日問榮華。', e: '木' },
+      { n: 62, g: '下', s: '中凶', m: '遠圖徒勞．慎防疲憊', p: '聞道他鄉風景好，爭名奪利逞英豪；只防路遠波濤急，馬倦人疲枉自勞。', e: '水' },
+      { n: 63, g: '中', s: '小吉', m: '苦學精虔．功成亨利', p: '吾人學業更精虔，苦學勞心得自然；一貫求來需著力，功成亨利萬年傳。', e: '木' },
+      { n: 64, g: '上', s: '大吉', m: '初心得報．日增榮光', p: '拜受皇恩日增榮，從今天下始知聞；因何得此無疆休，只為當年一本心。', e: '火' },
+      { n: 65, g: '下', s: '中凶', m: '放下執迷．修心自悟', p: '清閒西天路已多，世人休要念彌陀；慈航縱有難相引，何必苦苦問如何。', e: '金' },
+      { n: 66, g: '上', s: '大吉', m: '真金歷火．正道青天', p: '真金不怕火來鍛，性堅何懼小人言；只管秉心行正道，舉頭三尺有青天。', e: '金' },
+      { n: 67, g: '上', s: '大吉', m: '帥旗高舉．爵祿加增', p: '帥府將旗日月高，排兵擺陣逞英豪；萬里行令皆拱伏，何愁壽祿不加增。', e: '火' },
+      { n: 68, g: '下', s: '大凶', m: '花殘月缺．防驟風雨', p: '天暗雲遮月正中，好花當景遇狂風；若然待得風雲淨，月缺花殘總是空。', e: '木' },
+      { n: 69, g: '中', s: '小凶', m: '真假難分．靜觀其變', p: '真似假時假似真，弄假成真那曉因；世人難識真和假，真假如何兩不分。', e: '水' },
+      { n: 70, g: '上', s: '中吉', m: '潛修待節．一鳴驚人', p: '形影飄蕩入山林，困苦如今未出身；逢得清明佳節至，不超群處也超群。', e: '木' },
+      { n: 71, g: '上', s: '大吉', m: '龍吟虎嘯．風雲際會', p: '龍吟溪外水自甘，虎笑崗中去復還；境傑風雲能際會，地靈潮障兩相參。', e: '水' },
+      { n: 72, g: '上', s: '大吉', m: '丹鳳朝陽．修福啟祥', p: '丹鳳飛舞去潮陽，大展翔毛彩色香；來儀偏向仁者宅，修福自然啟禎祥。', e: '火' },
+      { n: 73, g: '上', s: '大吉', m: '並蒂奇花．獻瑞換錦', p: '沼上開花連李枝，果結並頭也出奇；莫將瑞物來輕視，可獻君王換錦衣。', e: '木' },
+      { n: 74, g: '下', s: '中凶', m: '景美時寒．暫宜收線', p: '江心明月影澄清，風和浪靜可怡情；夜冷江寒魚不餌，星月雙輝卷釣綸。', e: '水' },
+      { n: 75, g: '上', s: '大吉', m: '耕讀並進．利亨名揚', p: '肆業求謀各有方，朝為田舍暮為皇；田可耕時書可讀，自然利亨有名揚。', e: '土' },
+      { n: 76, g: '中', s: '小凶', m: '世情反覆．慎擇盟友', p: '人情反覆似波濤，勿謂金蘭結義高；上古守明不重利，囊空不見舊戰友。', e: '水' },
+      { n: 77, g: '中', s: '小吉', m: '根深耐寒．春來復蘇', p: '夏賞綠荷實柳蒲，秋來枝葉先焦枯；時人莫道根蒂淺，直待春來也後蘇。', e: '木' },
+      { n: 78, g: '下', s: '大凶', m: '山高水阻．進退維艱', p: '尋春子弟過江山，進退不得半道難；峰高海闊崎嶇阻，望斷江河未得還。', e: '土' },
+      { n: 79, g: '上', s: '大吉', m: '忠良掌印．福蔭子孫', p: '致身事主以忠良，承恩奉簡掌封疆；勳成帶俸歸田日，福集兒孫奕世昌。', e: '土' },
+      { n: 80, g: '下', s: '中凶', m: '烏雲風霜．忍耐前行', p: '烏雲遮蓋影無光，夜伴行人心自忙；待得雲開風景好，程途艱險又風霜。', e: '水' },
+      { n: 81, g: '上', s: '大吉', m: '知己貴人．明月照臺', p: '酒逢知己千杯少，話不投機半句多；偶遇貴人相會敘，窗開明月照書臺。', e: '水' },
+      { n: 82, g: '下', s: '大凶', m: '時運未通．靜守避殃', p: '心中日復自思量，時運未通怎主張；進退難為無定處，恐防患禍與災殃。', e: '土' },
+      { n: 83, g: '下', s: '大凶', m: '逆浪打頭．下帆保穩', p: '掛帆順水上揚州，半途頗耐浪打頭；實力撐持難寸進，劃槳下帆舟難走。', e: '水' },
+      { n: 84, g: '上', s: '中吉', m: '警覺防小．萬事亨通', p: '司晨守夜犬與雞，防範小人吠與啼；既有靈音來相報，萬事亨通任你為。', e: '金' },
+      { n: 85, g: '中', s: '小凶', m: '擇人而語．勿費苦心', p: '七絃揮操響叮噹，錯向愚夫襯鄙腔；琴音原不入牛耳，褐衣豈對綠衣郎。', e: '金' },
+      { n: 86, g: '中', s: '小凶', m: '石田畫餅．切忌虛功', p: '石田為業喜非常，畫餅將來未見香；怎曉田耕耘不得，那知餅食不充腸。', e: '土' },
+      { n: 87, g: '上', s: '大吉', m: '麟現河清．風調雨順', p: '麟現河清出聖賢，君王有道樂堯天；國泰民安呈瑞氣，風調雨順慶太平。', e: '木' },
+      { n: 88, g: '下', s: '中凶', m: '樹大招風．慎防讒言', p: '營謀名利極風光，徒被小人道短長；舌劍唇槍言不是，暗燒銀燭自悲傖。', e: '火' },
+      { n: 89, g: '中', s: '小吉', m: '行德公平．捨財聚福', p: '兒孫福澤暗中迷，山莊緣份恐相虧；若行大德公平事，不惜囊金始可為。', e: '土' },
+      { n: 90, g: '上', s: '大吉', m: '天賜福祿．魚龍變化', p: '妻財子祿出乎天，闔家和順是前緣；東君不曰魚龍化，自然瓜瓞福綿綿。', e: '水' },
+      { n: 91, g: '中', s: '小凶', m: '戒貪知足．得失隨緣', p: '得失生成怎奈何，且將貪字早收科；富貴追求求不得，縱然求得也無多。', e: '金' },
+      { n: 92, g: '中', s: '小吉', m: '秉公處事．福自天來', p: '人生何在逞英豪，天理人情只要公；天眼恢恢疏不漏，定然作福福來縱。', e: '火' },
+      { n: 93, g: '上', s: '大吉', m: '光明正大．大興大隆', p: '光明正大萬事通，遂懷如意大興隆；福祿綿長多喜色，榮華富貴樂無窮。', e: '火' },
+      { n: 94, g: '下', s: '大凶', m: '陰陽倒置．徒勞奔波', p: '雞公閉口雞母啼，紫袍換脫素袍歸；名利倒顛心意急，空遊南北過東西。', e: '金' },
+      { n: 95, g: '下', s: '大凶', m: '盛出空歸．嚴守資本', p: '駟馬高車出遠途，今朝赤腳返回廬；莫非不第人還井，亦似經營乏本歸。', e: '金' },
+      { n: 96, g: '中', s: '小吉', m: '淘沙見金．守正無懼', p: '山水相逢淘沙金，性堅何誤小人言；只管秉心行正道，舉頭三尺有神前。', e: '金' }
     ];
 
     /* =========================================================================
-       二、Web Audio API 音效與和風中式五聲音階 BGM 引擎
+       二、Web Audio API 音效與中式五聲音階 BGM 引擎
        ========================================================================= */
     class TempleAudio {
       constructor() {
@@ -1047,7 +1049,7 @@
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const notes = Array.of(523.25, 659.25, 783.99, 1046.5);
         notes.forEach((freq, idx) => {
           const t = now + idx * 0.08;
           const osc = this.ctx.createOscillator();
@@ -1083,12 +1085,13 @@
         this.init();
         this.bgmOn = !this.bgmOn;
         if (this.bgmOn) {
-          const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
-          const melody =;
+          const scale = Array.of(261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25);
+          const melody = Array.of(0, 2, 3, 4, 5, 4, 3, 2, 0, 3, 4, 6, 5, 4, 3, 2);
           this.bgmTimer = setInterval(() => {
             if (!this.ctx || !this.bgmOn) return;
             const now = this.ctx.currentTime;
-            const freq = scale[melody[this.step % melody.length]];
+            const noteIdx = melody.at(this.step % melody.length);
+            const freq = scale.at(noteIdx);
             this.step++;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
@@ -1115,21 +1118,33 @@
        ========================================================================= */
     const container = document.getElementById('three-container');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x281213, 0.048);
+    scene.fog = new THREE.FogExp2(0x281213, 0.042);
 
-    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 1.35, 7.6);
-    camera.lookAt(0, 0.65, 0);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    function updateCameraFraming() {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = aspect;
+      if (aspect < 0.78) {
+        // 手機直屏：鏡頭稍微拉遠，完整框住 Q 版車公、雙手籤筒與兩旁風車
+        camera.position.set(0, 1.05, 9.2);
+        camera.lookAt(0, 0.35, 0);
+      } else {
+        camera.position.set(0, 1.25, 7.6);
+        camera.lookAt(0, 0.55, 0);
+      }
+      camera.updateProjectionMatrix();
+    }
+    updateCameraFraming();
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
 
     // 動漫賽璐珞色階貼圖 (Cel-Shading Gradient Map)
     function createToonGradient() {
-      const data = new Uint8Array([90, 155, 225, 255]);
+      const data = Uint8Array.from(Array.of(90, 155, 225, 255));
       const tex = new THREE.DataTexture(data, 4, 1, THREE.LuminanceFormat);
       tex.minFilter = THREE.NearestFilter;
       tex.magFilter = THREE.NearestFilter;
@@ -1140,7 +1155,7 @@
     const toonMat = (color, emissive = 0x000000) =>
       new THREE.MeshToonMaterial({ color, emissive, gradientMap: toonGrad });
 
-    // 輔助函數：加上動漫黑色描邊外框
+    // 動漫黑色描邊外框
     function addAnimeOutline(mesh, scale = 1.055) {
       const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1a0909, side: THREE.BackSide });
       const outline = new THREE.Mesh(mesh.geometry, outlineMat);
@@ -1150,9 +1165,7 @@
     }
 
     // 燈光配置
-    const ambientLight = new THREE.AmbientLight(0xffe6c7, 0.78);
-    scene.add(ambientLight);
-
+    scene.add(new THREE.AmbientLight(0xffe6c7, 0.82));
     const mainLight = new THREE.DirectionalLight(0xffedd2, 1.05);
     mainLight.position.set(3, 6, 5);
     scene.add(mainLight);
@@ -1173,18 +1186,18 @@
       new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.35, 3.8), toonMat(0x7d4c34)),
       1.01
     );
-    tableTop.position.set(0, -1.25, 0);
+    tableTop.position.set(0, -1.3, 0);
     altarGroup.add(tableTop);
 
-    const tableCloth = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.4, 3.6), toonMat(0x9e1c1c));
-    tableCloth.position.set(0, -2.1, -0.05);
+    const tableCloth = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.5, 3.6), toonMat(0x9e1c1c));
+    tableCloth.position.set(0, -2.18, -0.05);
     altarGroup.add(tableCloth);
 
     // 香爐與紅燭（左右對稱）
     const smokeParticles = [];
     function createIncenseSet(xPos) {
       const grp = new THREE.Group();
-      grp.position.set(xPos, -1.07, 0.4);
+      grp.position.set(xPos, -1.12, 0.4);
 
       const burner = addAnimeOutline(
         new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 0.36, 16), toonMat(0xd4a443)),
@@ -1193,7 +1206,7 @@
       burner.position.y = 0.18;
       grp.add(burner);
 
-      [-0.12, 0, 0.12].forEach((offset, idx) => {
+      Array.of(-0.12, 0, 0.12).forEach((offset, idx) => {
         const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.65, 8), toonMat(0xb5864c));
         stick.position.set(offset, 0.56, 0);
         stick.rotation.z = (idx - 1) * 0.12;
@@ -1233,14 +1246,14 @@
 
       altarGroup.add(grp);
     }
-    createIncenseSet(-2.35);
-    createIncenseSet(2.35);
+    createIncenseSet(-2.3);
+    createIncenseSet(2.3);
 
     // ---- 2. 兩座可點擊旋轉的 3D 車公黃金風車 ----
     const pinwheels = [];
     function createPinwheel(xPos) {
       const stand = new THREE.Group();
-      stand.position.set(xPos, -1.07, -0.8);
+      stand.position.set(xPos, -1.12, -0.8);
 
       const pole = addAnimeOutline(
         new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.35, 10), toonMat(0xc9922c)),
@@ -1255,14 +1268,15 @@
 
       const hub = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16), toonMat(0xd92626)), 1.08);
       hub.rotation.x = Math.PI / 2;
+      hub.userData.clickable = 'pinwheel';
       wheel.add(hub);
 
-      const bladeColors = [0xffcf4d, 0xf24b3d, 0xffd966, 0xe83b3b];
+      const bladeColors = Array.of(0xffcf4d, 0xf24b3d, 0xffd966, 0xe83b3b);
       for (let i = 0; i < 4; i++) {
         const bladeGrp = new THREE.Group();
         bladeGrp.rotation.z = (i * Math.PI) / 2;
         const blade = addAnimeOutline(
-          new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.04), toonMat(bladeColors[i])),
+          new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.04), toonMat(bladeColors.at(i))),
           1.06
         );
         blade.position.set(0.08, 0.34, 0);
@@ -1275,12 +1289,12 @@
       altarGroup.add(stand);
       pinwheels.push(wheel);
     }
-    createPinwheel(-2.45);
-    createPinwheel(2.45);
+    createPinwheel(-2.4);
+    createPinwheel(2.4);
 
     // ---- 3. 3D 日本動漫 Q 版車公大元帥模型 ----
     const cheKungGroup = new THREE.Group();
-    cheKungGroup.position.set(0, 1.48, -1.55);
+    cheKungGroup.position.set(0, 1.42, -1.5);
     scene.add(cheKungGroup);
 
     const bodyMesh = addAnimeOutline(
@@ -1296,15 +1310,14 @@
       1.04
     );
     chestArmor.position.y = -0.15;
+    chestArmor.userData.clickable = 'chekung';
     cheKungGroup.add(chestArmor);
 
-    const shoulderL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), toonMat(0xf5c957)), 1.06);
-    shoulderL.position.set(-0.64, 0.02, 0);
-    cheKungGroup.add(shoulderL);
-
-    const shoulderR = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), toonMat(0xf5c957)), 1.06);
-    shoulderR.position.set(0.64, 0.02, 0);
-    cheKungGroup.add(shoulderR);
+    Array.of(-0.64, 0.64).forEach((sx) => {
+      const shoulder = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), toonMat(0xf5c957)), 1.06);
+      shoulder.position.set(sx, 0.02, 0);
+      cheKungGroup.add(shoulder);
+    });
 
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.72, 0);
@@ -1338,7 +1351,7 @@
     buildAnimeEye(eyeGroupR, 0.26);
 
     // 可愛英氣眉毛
-   .forEach((dir) => {
+    Array.of(-1, 1).forEach((dir) => {
       const brow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.06), new THREE.MeshBasicMaterial({ color: 0x2b1412 }));
       brow.position.set(dir * 0.26, 0.23, 0.7);
       brow.rotation.z = dir * -0.16;
@@ -1346,7 +1359,7 @@
     });
 
     // 粉紅動漫腮紅
-    [-0.44, 0.44].forEach((x) => {
+    Array.of(-0.44, 0.44).forEach((x) => {
       const blush = new THREE.Mesh(
         new THREE.SphereGeometry(0.11, 12, 12),
         new THREE.MeshBasicMaterial({ color: 0xff8c94, transparent: true, opacity: 0.65 })
@@ -1371,6 +1384,7 @@
       1.045
     );
     helmetBase.position.y = 0.08;
+    helmetBase.userData.clickable = 'chekung';
     headGroup.add(helmetBase);
 
     const helmetRim = addAnimeOutline(
@@ -1401,9 +1415,9 @@
     halo.position.set(0, 0.65, -0.55);
     cheKungGroup.add(halo);
 
-    // ---- 4. 3D 動漫籤筒（含雙手捧筒與「籤」字紋理 + 會緩緩升起的靈籤） ----
+    // ---- 4. 3D 動漫籤筒（含雙手捧筒、「籤」字紋理、加大觸碰區與躍出靈籤） ----
     const bucketPivot = new THREE.Group();
-    bucketPivot.position.set(0, -0.18, 1.15);
+    bucketPivot.position.set(0, -0.22, 1.18);
     scene.add(bucketPivot);
 
     function createBucketTexture() {
@@ -1427,7 +1441,7 @@
       ctx.font = '900 175px "Noto Serif TC", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      [128, 384].forEach((cx) => {
+      Array.of(128, 384).forEach((cx) => {
         ctx.strokeText('籤', cx, 265);
         ctx.fillText('籤', cx, 265);
       });
@@ -1438,15 +1452,24 @@
 
     const bucketMat = new THREE.MeshToonMaterial({ map: createBucketTexture(), gradientMap: toonGrad });
     const bucketMesh = addAnimeOutline(
-      new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.76, 1.75, 28), bucketMat),
+      new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.78, 1.78, 28), bucketMat),
       1.04
     );
     bucketMesh.userData.clickable = 'bucket';
     bucketPivot.add(bucketMesh);
 
-    [0.86, -0.84].forEach((y) => {
+    // 透明加大觸控感應區，讓手指點觸籤筒周邊更靈敏
+    const bucketHitbox = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.32, 1.25, 2.55, 16),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    bucketHitbox.position.y = 0.25;
+    bucketHitbox.userData.clickable = 'bucket';
+    bucketPivot.add(bucketHitbox);
+
+    Array.of(0.88, -0.86).forEach((y) => {
       const ring = addAnimeOutline(
-        new THREE.Mesh(new THREE.TorusGeometry(y > 0 ? 0.84 : 0.78, 0.055, 12, 32), toonMat(0xf5c957)),
+        new THREE.Mesh(new THREE.TorusGeometry(y > 0 ? 0.86 : 0.8, 0.055, 12, 32), toonMat(0xf5c957)),
         1.05
       );
       ring.rotation.x = Math.PI / 2;
@@ -1460,18 +1483,20 @@
       const angle = (i / 24) * Math.PI * 2 + Math.random() * 0.2;
       const rad = 0.14 + Math.random() * 0.45;
       const sGrp = new THREE.Group();
-      const wood = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.35, 0.025), toonMat(0xf6e6bf));
+      const wood = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.38, 0.025), toonMat(0xf6e6bf));
       const redTip = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.22, 0.028), toonMat(0xd92929));
-      redTip.position.y = 0.58;
+      redTip.position.y = 0.59;
+      wood.userData.clickable = 'bucket';
+      redTip.userData.clickable = 'bucket';
       sGrp.add(wood, redTip);
-      sGrp.position.set(Math.cos(angle) * rad, 0.65 + Math.random() * 0.18, Math.sin(angle) * rad);
+      sGrp.position.set(Math.cos(angle) * rad, 0.68 + Math.random() * 0.18, Math.sin(angle) * rad);
       sGrp.rotation.set((Math.random() - 0.5) * 0.14, angle, (Math.random() - 0.5) * 0.14);
       sGrp.userData = { baseY: sGrp.position.y, clickable: 'bucket' };
       bucketPivot.add(sGrp);
       staticSticks.push(sGrp);
     }
 
-    // 主角靈籤（抽籤時慢慢升起並躍出）
+    // 主角靈籤（抽籤時緩緩升起並躍出）
     const heroStick = new THREE.Group();
     const heroWood = addAnimeOutline(
       new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.75, 0.045), toonMat(0xfff4d4, 0x332200)),
@@ -1485,9 +1510,9 @@
     bucketPivot.add(heroStick);
 
     // 雙手捧筒（Q 版手勢）
-   .forEach((dir) => {
+    Array.of(-1, 1).forEach((dir) => {
       const handGrp = new THREE.Group();
-      handGrp.position.set(dir * 0.94, -0.15, 0.2);
+      handGrp.position.set(dir * 0.96, -0.15, 0.2);
 
       const palm = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 16), toonMat(0xffdfc4)), 1.06);
       palm.scale.set(0.95, 1.15, 0.85);
@@ -1505,6 +1530,7 @@
       const sleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 0.65, 14), toonMat(0xb82222)), 1.05);
       sleeve.position.set(dir * 0.28, -0.35, -0.08);
       sleeve.rotation.z = dir * 0.55;
+      sleeve.userData.clickable = 'bucket';
       handGrp.add(sleeve);
 
       const cuff = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.04, 10, 20), toonMat(0xf5c957)), 1.06);
@@ -1526,12 +1552,14 @@
       sparklePos[i * 3 + 2] = (Math.random() - 0.5) * 5;
     }
     sparkleGeo.setAttribute('position', new THREE.BufferAttribute(sparklePos, 3));
-    const sparkleMat = new THREE.PointsMaterial({ color: 0xffe48f, size: 0.12, transparent: true, opacity: 0.75 });
-    const sparkles = new THREE.Points(sparkleGeo, sparkleMat);
+    const sparkles = new THREE.Points(
+      sparkleGeo,
+      new THREE.PointsMaterial({ color: 0xffe48f, size: 0.12, transparent: true, opacity: 0.75 })
+    );
     scene.add(sparkles);
 
     /* =========================================================================
-       四、求籤狀態管理與三種搖籤互動（按鈕 / 手指觸碰籤筒 / 手機陀螺儀）
+       四、求籤狀態管理與三種搖籤互動（按鈕 / 手指觸碰籤筒 / 自動開啟手機陀螺儀）
        ========================================================================= */
     const state = {
       topic: '綜合運勢',
@@ -1568,6 +1596,7 @@
       guideSub: document.getElementById('guide-sub'),
       btnShake: document.getElementById('btn-shake'),
       btnGyro: document.getElementById('btn-gyro'),
+      gyroTitle: document.getElementById('gyro-title'),
       gyroSub: document.getElementById('gyro-sub'),
       btnBgm: document.getElementById('btn-bgm'),
       btnSfx: document.getElementById('btn-sfx'),
@@ -1591,7 +1620,7 @@
       els.spiritText.textContent = `誠心感應度：${clamped}%`;
     }
 
-    // 主題切換
+    // 主題切換：只有「綜合運勢」顯示對話框，選其他五項立即收起
     els.topicGrid.addEventListener('click', (e) => {
       const btn = e.target.closest('.topic-chip');
       if (!btn || state.isDrawing) return;
@@ -1604,7 +1633,7 @@
         setBubble('請在對話框寫下 10 至 1000 字的心願，車公為你度身解籤！');
       } else {
         els.wishWrap.classList.add('collapsed');
-        setBubble(`你選擇了問「${state.topic}」，誠心默念後即可搖籤或觸碰籤筒！`);
+        setBubble(`你選擇了問「${state.topic}」，誠心默念後即可搖籤、點觸籤筒或搖晃手機！`);
       }
       resetShakeProgress();
     });
@@ -1631,7 +1660,7 @@
         '車公你好，我想問未來一年我的事業發展與財運如何？最近考慮轉換新環境或爭取晉升，希望指點方向與化解阻滯的方法。',
         '誠心請問車公：我今年在學業進修、人際關係與身心健康方面需要注意什麼？未來一年如何加強整體好運勢？'
       ];
-      els.wishInput.value = samples[Math.floor(Math.random() * samples.length)];
+      els.wishInput.value = samples.at(Math.floor(Math.random() * samples.length));
       updateWishCounter();
       setBubble('收到你的心願啦！現在可以按「搖籤」掣、點觸籤筒或搖晃手機！');
     });
@@ -1669,13 +1698,13 @@
       if (!validateBeforeShake()) return;
 
       audio.playRattle();
-      if (navigator.vibrate) navigator.vibrate();
+      if (navigator.vibrate) navigator.vibrate(50);
 
       state.shakeCount += 1;
       state.cheKungCheer = 1.0;
 
       if (state.shakeCount < state.requiredShakes) {
-        state.shakeEnergy = 0.65;
+        state.shakeEnergy = 0.72;
         updateSpiritMeter(55);
         if (source === 'touch') {
           els.guideMain.textContent = '籤筒微微晃動！請再用手指輕觸多一下籤筒～';
@@ -1703,7 +1732,7 @@
       setBubble('靈籤出爐啦！等我同你仔細解讀天機！');
       heroStick.visible = true;
       audio.playStickPop();
-      if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+      if (navigator.vibrate) navigator.vibrate(Array.of(80, 40, 120));
     }
 
     // 方式 A：搖籤按鈕
@@ -1712,6 +1741,7 @@
     // 方式 C：手指點擊 / 觸碰 3D 籤筒（及風車、Q 版車公彩蛋）
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
 
     function handleCanvasPointer(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -1741,17 +1771,23 @@
             '唔使緊張，有車公大元帥幫你指點迷津！',
             '試下搖晃手機或者直接輕觸籤筒，手感更真實㗎！'
           ];
-          setBubble(quotes[Math.floor(Math.random() * quotes.length)]);
+          setBubble(quotes.at(Math.floor(Math.random() * quotes.length)));
           return;
         }
       }
     }
 
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
     renderer.domElement.addEventListener('pointerup', (e) => {
-      handleCanvasPointer(e.clientX, e.clientY);
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist < 32) {
+        handleCanvasPointer(e.clientX, e.clientY);
+      }
     });
 
-    // 方式 B：手機陀螺儀／加速度感應求籤
+    // 方式 B：手機陀螺儀／加速度感應求籤（自動開啟）
     function onDeviceMotion(e) {
       if (!state.gyroEnabled || state.isDrawing || els.page2.classList.contains('show')) return;
       const acc = e.accelerationIncludingGravity || e.acceleration;
@@ -1760,10 +1796,10 @@
       const delta = Math.abs(mag - 9.8);
       const now = Date.now();
 
-      if (delta > 3.6 && now - state.lastGyroTrigger > 260) {
+      if (delta > 3.0 && now - state.lastGyroTrigger > 220) {
         if (!validateBeforeShake()) return;
         state.lastGyroTrigger = now;
-        state.shakeEnergy = Math.min(1.4, state.shakeEnergy + 0.55);
+        state.shakeEnergy = Math.min(1.4, state.shakeEnergy + 0.58);
         state.gyroProgress += 36;
         state.cheKungCheer = 0.9;
         audio.playRattle();
@@ -1789,39 +1825,75 @@
       }
     }
 
-    els.btnGyro.addEventListener('click', async () => {
-      if (state.gyroEnabled) {
-        state.gyroEnabled = false;
-        window.removeEventListener('devicemotion', onDeviceMotion);
-        window.removeEventListener('deviceorientation', onDeviceOrientation);
-        els.btnGyro.classList.remove('active');
-        els.gyroSub.textContent = '手機陀螺儀感應';
-        showToast('已關閉手機搖晃感應');
-        return;
+    function activateGyroListeners(silent = false) {
+      if (state.gyroEnabled) return;
+      state.gyroEnabled = true;
+      window.addEventListener('devicemotion', onDeviceMotion);
+      window.addEventListener('deviceorientation', onDeviceOrientation);
+      els.btnGyro.classList.add('active');
+      els.gyroTitle.textContent = '📱 搖晃感應：已開啟';
+      els.gyroSub.textContent = '直接搖晃手機即可出籤';
+      if (!silent) {
+        setBubble('陀螺儀已開啟！現在雙手握實手機，前後輕輕搖晃即可出籤！');
+        showToast('📱 已開啟手機搖晃求籤！直接搖晃手機吧');
       }
+    }
 
+    function deactivateGyroListeners() {
+      state.gyroEnabled = false;
+      window.removeEventListener('devicemotion', onDeviceMotion);
+      window.removeEventListener('deviceorientation', onDeviceOrientation);
+      els.btnGyro.classList.remove('active');
+      els.gyroTitle.textContent = '📱 搖晃手機求籤';
+      els.gyroSub.textContent = '點擊重新開啟陀螺儀';
+    }
+
+    async function requestAndEnableGyro(silent = false) {
       if (typeof DeviceMotionEvent === 'undefined') {
-        showToast('此裝置不支援陀螺儀，請使用按鈕或觸碰籤筒！');
+        els.gyroSub.textContent = '此裝置不支援陀螺儀';
+        if (!silent) showToast('此裝置不支援陀螺儀，請使用按鈕或觸碰籤筒！');
         return;
       }
-
       try {
         if (typeof DeviceMotionEvent.requestPermission === 'function') {
           const res = await DeviceMotionEvent.requestPermission();
           if (res !== 'granted') {
-            showToast('未授權動作感應權限，請改用按鈕或觸碰籤筒');
+            els.gyroSub.textContent = '點擊授權手機陀螺儀';
+            if (!silent) showToast('未授權動作感應權限，請改用按鈕或觸碰籤筒');
             return;
           }
         }
-        state.gyroEnabled = true;
-        window.addEventListener('devicemotion', onDeviceMotion);
-        window.addEventListener('deviceorientation', onDeviceOrientation);
-        els.btnGyro.classList.add('active');
-        els.gyroSub.textContent = '感應已開啟・搖晃手機';
-        setBubble('陀螺儀已開啟！現在雙手握實手機，前後輕輕搖晃即可出籤！');
-        showToast('📱 已啟用手機搖晃求籤！請搖晃手機');
+        activateGyroListeners(silent);
       } catch (err) {
-        showToast('無法啟用陀螺儀（需 HTTPS 環境），請用按鈕或點觸籤筒');
+        els.gyroSub.textContent = '點擊授權手機陀螺儀';
+        if (!silent) showToast('無法啟用陀螺儀（需 HTTPS 環境），請用按鈕或點觸籤筒');
+      }
+    }
+
+    // 頁面載入時自動開啟手機陀螺儀（iOS 於首次輕觸螢幕自動彈出授權）
+    function autoInitGyro() {
+      if (typeof DeviceMotionEvent === 'undefined') {
+        els.gyroSub.textContent = '電腦端請用按鈕或點觸籤筒';
+        return;
+      }
+      if (typeof DeviceMotionEvent.requestPermission === 'function') {
+        els.gyroSub.textContent = '輕觸螢幕即自動啟用';
+        const firstTouchGrant = () => {
+          if (!state.gyroEnabled) requestAndEnableGyro(true);
+        };
+        window.addEventListener('pointerdown', firstTouchGrant, { once: true });
+      } else {
+        activateGyroListeners(true);
+      }
+    }
+    autoInitGyro();
+
+    els.btnGyro.addEventListener('click', () => {
+      if (state.gyroEnabled) {
+        deactivateGyroListeners();
+        showToast('已暫停手機搖晃感應');
+      } else {
+        requestAndEnableGyro(false);
       }
     });
 
@@ -1853,13 +1925,11 @@
     };
 
     function getYearGanZhi(year) {
-      const idx = (year - 4) % 60;
-      const stem = STEMS[idx % 10];
-      const branch = BRANCHES[idx % 12];
+      const idx = ((year - 4) % 60 + 60) % 60;
       return {
-        ganZhi: stem + branch,
-        zodiac: ZODIACS[idx % 12],
-        element: STEM_WUXING[idx % 10]
+        ganZhi: STEMS.at(idx % 10) + BRANCHES.at(idx % 12),
+        zodiac: ZODIACS.at(idx % 12),
+        element: STEM_WUXING.at(idx % 10)
       };
     }
 
@@ -1869,14 +1939,14 @@
       const diffDays = Math.round((cur - base) / 86400000);
       const idx = ((40 + diffDays) % 60 + 60) % 60;
       return {
-        ganZhi: STEMS[idx % 10] + BRANCHES[idx % 12],
-        element: STEM_WUXING[idx % 10]
+        ganZhi: STEMS.at(idx % 10) + BRANCHES.at(idx % 12),
+        element: STEM_WUXING.at(idx % 10)
       };
     }
 
     function formatZhDate(d) {
       const days = ['日', '一', '二', '三', '四', '五', '六'];
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（星期${days[d.getDay()]}）`;
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（星期${days.at(d.getDay())}）`;
     }
 
     function compareElements(elA, elB) {
@@ -1889,10 +1959,10 @@
 
     function numToChinese(n) {
       const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-      if (n <= 10) return n === 10 ? '十' : digits[n];
+      if (n <= 10) return n === 10 ? '十' : digits.at(n);
       const ten = Math.floor(n / 10);
       const one = n % 10;
-      return (ten === 1 ? '十' : digits[ten] + '十') + (one === 0 ? '' : digits[one]);
+      return (ten === 1 ? '十' : digits.at(ten) + '十') + (one === 0 ? '' : digits.at(one));
     }
 
     function detectWishFocus(text) {
@@ -1911,9 +1981,9 @@
     }
 
     function showFortuneResult() {
-      const lot = CHE_KUNG_LOTS[Math.floor(Math.random() * CHE_KUNG_LOTS.length)];
+      const lot = CHE_KUNG_LOTS.at(Math.floor(Math.random() * CHE_KUNG_LOTS.length));
       state.lastDrawnLot = lot;
-      const [num, grade, seal, motto, poem, lotElement] = lot;
+      const { n: num, g: grade, s: seal, m: motto, p: poem, e: lotElement } = lot;
 
       const today = new Date();
       const nextYearDate = new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000);
@@ -1931,7 +2001,7 @@
         `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()} ${todayDayGZ.ganZhi}日`;
 
       const sealEl = document.getElementById('result-seal');
-      sealEl.innerHTML = `${seal[0]}<br>${seal}`;
+      sealEl.innerHTML = `${seal.charAt(0)}<br>${seal.charAt(1)}`;
       sealEl.className = 'seal-stamp ' + (grade === '上' ? 'good' : grade === '中' ? 'mid' : 'bad');
 
       document.getElementById('result-lot-num').textContent = `第${numToChinese(num)}籤`;
@@ -2030,7 +2100,6 @@
 
       document.getElementById('result-advice').innerHTML = adviceList.map((a) => `<li>${a}</li>`).join('');
 
-      // 儲存結果結構，供 PNG 圖卡繪製與分享使用
       state.lastResultData = {
         num,
         numZh: numToChinese(num),
@@ -2091,7 +2160,8 @@
       let line = '';
       let drawn = 0;
       for (let i = 0; i < chars.length; i++) {
-        const testLine = line + chars[i];
+        const ch = chars.at(i);
+        const testLine = line + ch;
         if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
           drawn++;
           if (drawn === maxLines && i < chars.length - 1) {
@@ -2099,7 +2169,7 @@
             return y + lineHeight;
           }
           ctx.fillText(line, x, y);
-          line = chars[i];
+          line = ch;
           y += lineHeight;
         } else {
           line = testLine;
@@ -2112,15 +2182,13 @@
       return y;
     }
 
-    // 在圖卡右上角繪製可愛的動漫 Q 版車公徽章
     function drawChibiBadge(ctx, cx, cy, r) {
       ctx.save();
-      // 外光環
       ctx.beginPath();
       ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(245, 201, 105, 0.25)';
       ctx.fill();
-      // 圓底
+
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = '#7d1414';
@@ -2129,7 +2197,6 @@
       ctx.strokeStyle = '#f5c969';
       ctx.stroke();
 
-      // 紅纓翎毛
       ctx.beginPath();
       ctx.moveTo(cx, cy - r * 0.92);
       ctx.lineTo(cx - 14, cy - r * 0.42);
@@ -2138,7 +2205,6 @@
       ctx.fillStyle = '#e62929';
       ctx.fill();
 
-      // 臉蛋
       ctx.beginPath();
       ctx.arc(cx, cy + 12, r * 0.56, 0, Math.PI * 2);
       ctx.fillStyle = '#ffdfc4';
@@ -2147,14 +2213,12 @@
       ctx.strokeStyle = '#24100f';
       ctx.stroke();
 
-      // 黃金頭盔
       ctx.beginPath();
       ctx.arc(cx, cy + 6, r * 0.6, Math.PI, 0);
       ctx.fillStyle = '#f5c445';
       ctx.fill();
       ctx.stroke();
 
-      // 紅盔緣與寶石
       ctx.fillStyle = '#d93026';
       ctx.fillRect(cx - r * 0.62, cy - 2, r * 1.24, 12);
       ctx.beginPath();
@@ -2162,8 +2226,7 @@
       ctx.fillStyle = '#ff4242';
       ctx.fill();
 
-      // 動漫雙眼 + 高光
-     .forEach((ox) => {
+      Array.of(-20, 20).forEach((ox) => {
         ctx.beginPath();
         ctx.ellipse(cx + ox, cy + 18, 7, 9, 0, 0, Math.PI * 2);
         ctx.fillStyle = '#241111';
@@ -2174,15 +2237,13 @@
         ctx.fill();
       });
 
-      // 腮紅
-     .forEach((ox) => {
+      Array.of(-36, 36).forEach((ox) => {
         ctx.beginPath();
         ctx.ellipse(cx + ox, cy + 28, 7, 4, 0, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 130, 145, 0.7)';
         ctx.fill();
       });
 
-      // 微笑小鬍子
       ctx.beginPath();
       ctx.moveTo(cx - 10, cy + 36);
       ctx.lineTo(cx + 10, cy + 36);
@@ -2209,7 +2270,6 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // 1. 寺廟深紅金漸層背景
       const bgGrad = ctx.createRadialGradient(W / 2, 320, 80, W / 2, H / 2, 1150);
       bgGrad.addColorStop(0, '#6b1d1d');
       bgGrad.addColorStop(0.55, '#3b1213');
@@ -2217,7 +2277,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // 背景星光金點
       for (let i = 0; i < 55; i++) {
         const sx = (i * 197) % W;
         const sy = (i * 313) % H;
@@ -2228,7 +2287,6 @@
         ctx.fill();
       }
 
-      // 2. 雙層金邊卷軸外框
       drawRoundRect(ctx, 38, 38, W - 76, H - 76, 36);
       ctx.lineWidth = 8;
       ctx.strokeStyle = '#f5c969';
@@ -2239,7 +2297,6 @@
       ctx.strokeStyle = 'rgba(245, 201, 105, 0.55)';
       ctx.stroke();
 
-      // 3. 頂部牌匾標題與 Q 版車公徽章
       ctx.fillStyle = '#f5c969';
       ctx.font = '900 54px "Noto Serif TC", serif';
       ctx.textAlign = 'left';
@@ -2251,7 +2308,6 @@
 
       drawChibiBadge(ctx, W - 155, 152, 68);
 
-      // 4. 宣紙主卡底
       drawRoundRect(ctx, 84, 240, W - 168, 1245, 30);
       const paperGrad = ctx.createLinearGradient(0, 240, 0, 1485);
       paperGrad.addColorStop(0, '#fff9eb');
@@ -2262,16 +2318,15 @@
       ctx.strokeStyle = '#b07b2c';
       ctx.stroke();
 
-      // 5. 吉凶紅金印章 + 籤號 + 籤題
       const sealColors = data.grade === '上'
-        ? ['#cc2620', '#87100c']
+        ? { top: '#cc2620', bot: '#87100c' }
         : data.grade === '中'
-        ? ['#c77e16', '#8a5108']
-        : ['#4f3f60', '#2b2036'];
+        ? { top: '#c77e16', bot: '#8a5108' }
+        : { top: '#4f3f60', bot: '#2b2036' };
 
       const sGrad = ctx.createLinearGradient(125, 282, 125, 430);
-      sGrad.addColorStop(0, sealColors[0]);
-      sGrad.addColorStop(1, sealColors);
+      sGrad.addColorStop(0, sealColors.top);
+      sGrad.addColorStop(1, sealColors.bot);
       drawRoundRect(ctx, 125, 282, 146, 146, 24);
       ctx.fillStyle = sGrad;
       ctx.fill();
@@ -2282,15 +2337,14 @@
       ctx.fillStyle = '#fff6dc';
       ctx.font = '900 54px "Noto Serif TC", serif';
       ctx.textAlign = 'center';
-      ctx.fillText(data.seal[0], 198, 344);
-      ctx.fillText(data.seal, 198, 404);
+      ctx.fillText(data.seal.charAt(0), 198, 344);
+      ctx.fillText(data.seal.charAt(1), 198, 404);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#7d1414';
       ctx.font = '900 62px "Noto Serif TC", serif';
       ctx.fillText(`第${data.numZh}籤`, 300, 352);
 
-      // 上/中/下籤標籤
       drawRoundRect(ctx, 645, 304, 190, 52, 26);
       ctx.fillStyle = '#8a1d19';
       ctx.fill();
@@ -2304,7 +2358,6 @@
       ctx.font = '800 32px "Noto Serif TC", serif';
       ctx.fillText(`「${data.motto}」`, 298, 412);
 
-      // 6. 四句籤詩區塊
       drawRoundRect(ctx, 124, 464, W - 248, 286, 22);
       ctx.fillStyle = '#fffdf7';
       ctx.fill();
@@ -2320,7 +2373,6 @@
         ctx.fillText(line + punc, W / 2, 528 + idx * 62);
       });
 
-      // 7. 所問事項與專業批斷
       ctx.textAlign = 'left';
       ctx.fillStyle = '#8c1919';
       ctx.font = '900 31px "Noto Serif TC", serif';
@@ -2331,7 +2383,6 @@
       ctx.font = '500 27px "Noto Sans TC", sans-serif';
       wrapCanvasText(ctx, data.topicAnalysis, 130, 854, W - 260, 42, 4);
 
-      // 8. 五行流年開運卡片（2×2）
       const boxes = [
         { k: '本籤五行／當日日氣', v: `${data.lotElement}行 ／ ${data.todayDayGZ.ganZhi}日（${data.todayDayGZ.element}）` },
         { k: '下一年流年（+365日）', v: `${data.nextYearGZ.ganZhi}${data.nextYearGZ.zodiac}年（${data.nextYearGZ.element}行）` },
@@ -2361,17 +2412,15 @@
         ctx.fillText(b.v, bx + 18, by + 78);
       });
 
-      // 9. 加強運勢／化解建議精選
       ctx.fillStyle = '#8c1919';
       ctx.font = '900 30px "Noto Serif TC", serif';
       ctx.fillText('🧭 五行開運與化解指引', 130, 1326);
 
       ctx.fillStyle = '#36201a';
       ctx.font = '500 25px "Noto Sans TC", sans-serif';
-      const shortAdvice = data.adviceList[0] + ' ' + data.adviceList;
-      wrapCanvasText(ctx, shortAdvice, 130, 1368, W - 260, 38, 3);
+      const [advFirst, advSecond] = data.adviceList;
+      wrapCanvasText(ctx, `${advFirst} ${advSecond}`, 130, 1368, W - 260, 38, 3);
 
-      // 10. 底部簽名與祝願
       ctx.textAlign = 'center';
       ctx.fillStyle = '#f5c969';
       ctx.font = '700 26px "Noto Serif TC", serif';
@@ -2413,7 +2462,6 @@
         if (err && err.name === 'AbortError') return;
       }
 
-      // 桌面端或不支援檔案分享的瀏覽器：開啟預覽視窗 + 自動下載 + 複製文字
       els.pngImg.src = res.dataUrl;
       els.pngModal.classList.add('show');
       downloadPng(res.dataUrl, res.filename);
@@ -2425,7 +2473,6 @@
       }
     }
 
-    // 第二版與 PNG 預覽視窗按鈕事件
     function closeResultAndReset() {
       els.pngModal.classList.remove('show');
       els.page2.classList.remove('show');
@@ -2481,7 +2528,7 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
 
-      cheKungGroup.position.y = 1.48 + Math.sin(t * 2.2) * 0.08 + state.cheKungCheer * Math.abs(Math.sin(t * 14)) * 0.18;
+      cheKungGroup.position.y = 1.42 + Math.sin(t * 2.2) * 0.08 + state.cheKungCheer * Math.abs(Math.sin(t * 14)) * 0.18;
       cheKungGroup.rotation.y = Math.sin(t * 0.9) * 0.12;
       halo.rotation.z = t * 0.45;
       if (state.cheKungCheer > 0) state.cheKungCheer = Math.max(0, state.cheKungCheer - dt * 1.4);
@@ -2516,7 +2563,7 @@
         const amp = state.shakeEnergy * 0.28;
         bucketPivot.rotation.z = Math.sin(t * 36) * amp;
         bucketPivot.rotation.x = Math.cos(t * 30) * (amp * 0.55);
-        bucketPivot.position.y = -0.18 + Math.abs(Math.sin(t * 32)) * state.shakeEnergy * 0.14;
+        bucketPivot.position.y = -0.22 + Math.abs(Math.sin(t * 32)) * state.shakeEnergy * 0.14;
 
         staticSticks.forEach((s, idx) => {
           s.position.y = s.userData.baseY + Math.sin(t * 42 + idx) * state.shakeEnergy * 0.09;
@@ -2526,11 +2573,11 @@
       } else if (!state.gyroEnabled) {
         bucketPivot.rotation.z *= 0.88;
         bucketPivot.rotation.x *= 0.88;
-        bucketPivot.position.y += (-0.18 - bucketPivot.position.y) * 0.12;
+        bucketPivot.position.y += (-0.22 - bucketPivot.position.y) * 0.12;
       }
 
       if (state.stickRiseProgress > 0 && state.stickRiseProgress < 1) {
-        state.stickRiseProgress = Math.min(1, state.stickRiseProgress + dt * 0.68);
+        state.stickRiseProgress = Math.min(1, state.stickRiseProgress + dt * 0.72);
         const p = state.stickRiseProgress;
         const ease = 1 - Math.pow(1 - p, 3);
         heroStick.position.y = 0.55 + ease * 1.65;
@@ -2539,7 +2586,7 @@
         heroStick.rotation.z = Math.sin(p * Math.PI) * 0.18;
 
         if (state.stickRiseProgress >= 1) {
-          setTimeout(() => showFortuneResult(), 260);
+          setTimeout(() => showFortuneResult(), 240);
         }
       }
 
@@ -2548,8 +2595,7 @@
     animate();
 
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      updateCameraFraming();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
