@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -1100,7 +1099,6 @@
       const aspect = window.innerWidth / window.innerHeight;
       camera.aspect = aspect;
       if (aspect < 0.78) {
-        // 手機直屏：把 3D 萌版求籤筒放大居中顯示
         camera.position.set(0, 0.9, 8.2);
         camera.lookAt(0, 0.65, 0);
       } else {
@@ -1162,14 +1160,13 @@
     bucketPivot.scale.setScalar(1.06);
     scene.add(bucketPivot);
 
-    // ---- 1. 3D 化附圖紅色「抽」字求籤筒身（LatheGeometry 做出圓潤布袋感與捲邊筒口） ----
+    // ---- 1. 3D 化附圖紅色「抽」字求籤筒身 ----
     function createRedBucketTexture() {
       const c = document.createElement('canvas');
       c.width = 1024;
       c.height = 512;
       const ctx = c.getContext('2d');
 
-      // 附圖暖朱紅色底
       const grad = ctx.createLinearGradient(0, 0, 0, 512);
       grad.addColorStop(0, '#d94842');
       grad.addColorStop(0.55, '#c93a35');
@@ -1177,7 +1174,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 512);
 
-      // 筒口褶皺漫畫陰影線
       ctx.strokeStyle = 'rgba(72, 16, 16, 0.45)';
       ctx.lineWidth = 7;
       ctx.lineCap = 'round';
@@ -1188,7 +1184,6 @@
         ctx.quadraticCurveTo(x + 36, 76, x + 78, 60);
         ctx.stroke();
       }
-      // 底部微彎陰影筆觸
       ctx.strokeStyle = 'rgba(65, 14, 14, 0.32)';
       ctx.lineWidth = 6;
       for (let i = 0; i < 8; i++) {
@@ -1227,7 +1222,6 @@
     bucketMesh.userData.clickable = 'bucket';
     bucketPivot.add(bucketMesh);
 
-    // 筒內深暗內裡
     const innerHole = new THREE.Mesh(
       new THREE.CylinderGeometry(1.03, 0.95, 0.4, 28),
       new THREE.MeshBasicMaterial({ color: 0x3d1110 })
@@ -1235,7 +1229,7 @@
     innerHole.position.y = 0.82;
     bucketPivot.add(innerHole);
 
-    // ---- 2. 正面立體六角黃底「抽」字徽章（精準還原附圖） ----
+    // ---- 2. 正面立體六角黃底「抽」字徽章（已向左轉 90 度令「抽」字直立正向） ----
     function createChouBadgeTexture() {
       const c = document.createElement('canvas');
       c.width = 512;
@@ -1255,7 +1249,6 @@
         ctx.closePath();
       }
 
-      // 外深紅邊
       drawHex(256, 256, 232);
       ctx.fillStyle = '#992120';
       ctx.fill();
@@ -1263,7 +1256,6 @@
       ctx.strokeStyle = '#3d1312';
       ctx.stroke();
 
-      // 內明黃六角底
       drawHex(256, 256, 206);
       ctx.fillStyle = '#fff085';
       ctx.fill();
@@ -1271,7 +1263,6 @@
       ctx.strokeStyle = '#a82824';
       ctx.stroke();
 
-      // 粗圓體「抽」字
       ctx.fillStyle = '#9d211d';
       ctx.font = '900 225px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
@@ -1289,10 +1280,11 @@
     const badgeFaceMat = new THREE.MeshBasicMaterial({ map: createChouBadgeTexture(), transparent: true });
     const badgeMesh = new THREE.Mesh(badgeGeo, [badgeSideMat, badgeFaceMat, badgeSideMat]);
     badgeMesh.position.set(0, -0.08, 1.21);
+    badgeMesh.rotation.z = Math.PI / 2; // 向左轉 90 度：令「抽」字直立、六角尖角朝上下
     badgeMesh.userData.clickable = 'bucket';
     bucketPivot.add(badgeMesh);
 
-    // 超大透明觸控感應區（點擊籤筒或任何一支籤都能順暢觸發搖籤）
+    // 超大透明觸控感應區
     const bucketHitbox = new THREE.Mesh(
       new THREE.CylinderGeometry(1.75, 1.5, 4.6, 16),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -1308,7 +1300,6 @@
       c.height = 768;
       const ctx = c.getContext('2d');
 
-      // 亮黃色籤身
       const bg = ctx.createLinearGradient(0, 0, 256, 0);
       bg.addColorStop(0, '#ffe843');
       bg.addColorStop(0.75, '#ffdc29');
@@ -1316,12 +1307,10 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 256, 768);
 
-      // 左右邊微深描邊感
       ctx.strokeStyle = '#3b1512';
       ctx.lineWidth = 14;
       ctx.strokeRect(7, 7, 242, 754);
 
-      // 頂部紅色橢圓「籤」印章（呼應附圖）
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(128, 148, 66, 48, 0, 0, Math.PI * 2);
@@ -1338,7 +1327,6 @@
       ctx.fillText('籤', 128, 152);
       ctx.restore();
 
-      // 輔助：畫螺旋暈眩眼
       function drawSpiralEye(cx, cy, r, dir = 1) {
         ctx.save();
         ctx.strokeStyle = '#261010';
@@ -1357,8 +1345,6 @@
       }
 
       if (isDizzy) {
-        // ====== 搖晃時：少許暈的表情 ======
-        // 頭頂可愛暈眩小星星／小圈圈
         ctx.save();
         ctx.strokeStyle = '#ff6d3b';
         ctx.lineWidth = 5;
@@ -1371,20 +1357,17 @@
         ctx.fillText('✦', 178, 228);
         ctx.restore();
 
-        // 微暈腮紅
         ctx.fillStyle = 'rgba(255, 118, 130, 0.55)';
         ctx.beginPath();
         ctx.ellipse(60, 326, 22, 13, 0, 0, Math.PI * 2);
         ctx.ellipse(196, 326, 22, 13, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 螺旋微暈眼（部分角色一隻螺旋一隻半瞇更有趣）
         if (faceType === 'starry' || faceType === 'watery' || faceType === 'grin') {
           drawSpiralEye(82, 286, 24, 1);
           drawSpiralEye(174, 286, 24, -1);
         } else {
           drawSpiralEye(82, 286, 22, 1);
-          // 另一眼微瞇抖動
           ctx.strokeStyle = '#261010';
           ctx.lineWidth = 8;
           ctx.lineCap = 'round';
@@ -1395,7 +1378,6 @@
           ctx.stroke();
         }
 
-        // 一滴藍色冷汗
         ctx.fillStyle = '#5cc3ff';
         ctx.beginPath();
         ctx.moveTo(206, 232);
@@ -1406,7 +1388,6 @@
         ctx.strokeStyle = '#261010';
         ctx.stroke();
 
-        // 暈眩波浪小嘴
         ctx.strokeStyle = '#261010';
         ctx.lineWidth = 7.5;
         ctx.lineCap = 'round';
@@ -1416,9 +1397,7 @@
         ctx.quadraticCurveTo(144, 358, 160, 344);
         ctx.stroke();
       } else {
-        // ====== 平時：精準還原附圖 5 款動漫表情 ======
         if (faceType === 'worried') {
-          // 1. 最左：憂鬱流汗臉
           const gloom = ctx.createRadialGradient(128, 290, 10, 128, 290, 70);
           gloom.addColorStop(0, 'rgba(92, 160, 215, 0.55)');
           gloom.addColorStop(1, 'rgba(92, 160, 215, 0)');
@@ -1428,17 +1407,14 @@
           ctx.strokeStyle = '#261010';
           ctx.lineWidth = 8;
           ctx.lineCap = 'round';
-          // 八字眉
           ctx.beginPath();
           ctx.moveTo(64, 274); ctx.lineTo(100, 256);
           ctx.moveTo(192, 274); ctx.lineTo(156, 256);
           ctx.stroke();
-          // 委屈閉眼
           ctx.beginPath();
           ctx.moveTo(68, 294); ctx.quadraticCurveTo(85, 284, 102, 294);
           ctx.moveTo(154, 294); ctx.quadraticCurveTo(171, 284, 188, 294);
           ctx.stroke();
-          // 波浪嘴
           ctx.beginPath();
           ctx.moveTo(92, 338);
           ctx.quadraticCurveTo(106, 326, 118, 338);
@@ -1446,13 +1422,11 @@
           ctx.quadraticCurveTo(156, 328, 168, 338);
           ctx.stroke();
         } else if (faceType === 'starry') {
-          // 2. 左二：星星眼吐舌萌臉
           [80, 176].forEach((ex) => {
             ctx.fillStyle = '#261010';
             ctx.beginPath();
             ctx.arc(ex, 286, 26, 0, Math.PI * 2);
             ctx.fill();
-            // 四角星高光
             ctx.fillStyle = '#ffe95c';
             ctx.beginPath();
             ctx.moveTo(ex, 266);
@@ -1462,7 +1436,6 @@
             ctx.quadraticCurveTo(ex - 4, 282, ex, 266);
             ctx.fill();
           });
-          // 開心小舌頭
           ctx.fillStyle = '#ff7b9c';
           ctx.strokeStyle = '#261010';
           ctx.lineWidth = 6.5;
@@ -1472,7 +1445,6 @@
           ctx.fill();
           ctx.stroke();
         } else if (faceType === 'watery') {
-          // 3. 正中：水汪汪波浪嘴期待臉
           [78, 178].forEach((ex) => {
             ctx.fillStyle = '#3b1512';
             ctx.beginPath();
@@ -1487,7 +1459,6 @@
             ctx.arc(ex + 9, 294, 4, 0, Math.PI * 2);
             ctx.fill();
           });
-          // 波浪貓嘴
           ctx.strokeStyle = '#261010';
           ctx.lineWidth = 7.5;
           ctx.lineCap = 'round';
@@ -1498,7 +1469,6 @@
           ctx.quadraticCurveTo(150, 354, 164, 342);
           ctx.stroke();
         } else if (faceType === 'grumpy') {
-          // 4. 右後：傲嬌擠眉 >< 臉
           ctx.strokeStyle = '#261010';
           ctx.lineWidth = 9;
           ctx.lineCap = 'round';
@@ -1507,35 +1477,29 @@
           ctx.moveTo(64, 268); ctx.lineTo(102, 286); ctx.lineTo(64, 302);
           ctx.moveTo(192, 268); ctx.lineTo(154, 286); ctx.lineTo(192, 302);
           ctx.stroke();
-          // 小撇嘴
           ctx.beginPath();
           ctx.moveTo(108, 342);
           ctx.quadraticCurveTo(128, 330, 148, 342);
           ctx.stroke();
         } else if (faceType === 'grin') {
-          // 5. 最右：壞笑大白牙臉
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = '#261010';
           ctx.lineWidth = 7;
-          // 左斜白眼
           ctx.beginPath();
           ctx.moveTo(52, 256); ctx.lineTo(118, 280);
           ctx.arc(84, 280, 32, 0.25, Math.PI - 0.1);
           ctx.closePath();
           ctx.fill(); ctx.stroke();
-          // 右斜白眼
           ctx.beginPath();
           ctx.moveTo(204, 256); ctx.lineTo(138, 280);
           ctx.arc(172, 280, 32, 0.1, Math.PI - 0.25);
           ctx.closePath();
           ctx.fill(); ctx.stroke();
-          // 眼珠
           ctx.fillStyle = '#261010';
           ctx.beginPath();
           ctx.arc(88, 284, 6, 0, Math.PI * 2);
           ctx.arc(168, 284, 6, 0, Math.PI * 2);
           ctx.fill();
-          // 大白牙咧嘴笑
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(64, 324);
@@ -1545,7 +1509,6 @@
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-          // 牙齒格線
           ctx.lineWidth = 4;
           ctx.beginPath();
           ctx.moveTo(74, 355); ctx.quadraticCurveTo(128, 366, 182, 355);
@@ -1554,7 +1517,6 @@
           });
           ctx.stroke();
         } else {
-          // 輔助背排萌臉
           ctx.fillStyle = '#261010';
           ctx.beginPath();
           ctx.arc(84, 286, 14, 0, Math.PI * 2);
@@ -1578,7 +1540,6 @@
       return tex;
     }
 
-    // 建立單支 3D 尖頂動漫靈籤（五邊形尖頂＋正面雙表情貼圖）
     function createAnimeStick(cfg) {
       const stickPivot = new THREE.Group();
       stickPivot.position.set(cfg.x, cfg.y, cfg.z);
@@ -1609,7 +1570,6 @@
       stickBody.userData.clickable = 'bucket';
       stickPivot.add(stickBody);
 
-      // 正面高清表情面板（平時／搖晃微暈切換）
       const normalTex = drawCuteStickTexture(cfg.face, false);
       const dizzyTex = drawCuteStickTexture(cfg.face, true);
       const faceMat = new THREE.MeshBasicMaterial({ map: normalTex });
@@ -1636,7 +1596,6 @@
       return stickPivot;
     }
 
-    // 精準對應附圖的 5 支主角表情籤 + 2 支後排立體輔助籤
     const animeSticks = [
       createAnimeStick({ x: -0.68, y: 0.36, z: -0.06, rotZ: 0.36, rotY: 0.14, face: 'worried', phase: 0.2 }),
       createAnimeStick({ x: -0.34, y: 0.54, z: 0.16, rotZ: 0.18, rotY: 0.08, face: 'starry', phase: 1.4 }),
@@ -1647,11 +1606,9 @@
       createAnimeStick({ x: 0.48, y: 0.42, z: -0.36, rotZ: -0.22, rotY: -0.1, face: 'cute', phase: 0.9 })
     ];
 
-    // 躍出的幸運主角靈籤（出籤動畫用）
     const heroStick = createAnimeStick({ x: 0, y: 0.55, z: 0.38, rotZ: 0, rotY: 0, face: 'starry', phase: 0 });
     heroStick.visible = false;
 
-    // 背景飄浮金粉星光粒子
     const sparkleCount = 42;
     const sparkleGeo = new THREE.BufferGeometry();
     const sparklePos = new Float32Array(sparkleCount * 3);
@@ -1671,12 +1628,12 @@
        四、求籤狀態管理與三種搖籤互動（事業預設＋自動開啟手機陀螺儀）
        ========================================================================= */
     const state = {
-      topic: '事業', // 1) 預設選中「事業」
+      topic: '事業',
       shakeCount: 0,
       requiredShakes: Math.random() < 0.45 ? 1 : 2,
       isDrawing: false,
       shakeEnergy: 0,
-      dizzyTimer: 0, // 控制靈籤「少許暈的表情」持續時間
+      dizzyTimer: 0,
       stickRiseProgress: 0,
       gyroEnabled: false,
       gyroProgress: 0,
@@ -1729,7 +1686,6 @@
       els.spiritText.textContent = `誠心感應度：${clamped}%`;
     }
 
-    // 切換靈籤微暈表情
     function setSticksDizzy(dizzy) {
       animeSticks.forEach((s) => {
         if (s.userData.isDizzy !== dizzy) {
@@ -1740,7 +1696,6 @@
       });
     }
 
-    // 主題切換：只有選擇「綜合運勢」才展開對話框，其餘立即收起
     els.topicGrid.addEventListener('click', (e) => {
       const btn = e.target.closest('.topic-chip');
       if (!btn || state.isDrawing) return;
@@ -1758,7 +1713,6 @@
       resetShakeProgress();
     });
 
-    // 綜合運勢字數計算 (10 - 1000 字，包括標點符號)
     function updateWishCounter() {
       const len = els.wishInput.value.trim().length;
       els.charCount.textContent = `${len} / 1000 字`;
@@ -1823,7 +1777,7 @@
       if (navigator.vibrate) navigator.vibrate(50);
 
       state.shakeCount += 1;
-      state.dizzyTimer = 1.15; // 讓靈籤切換成微暈表情
+      state.dizzyTimer = 1.15;
       setSticksDizzy(true);
 
       if (state.shakeCount < state.requiredShakes) {
@@ -1860,10 +1814,8 @@
       if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
     }
 
-    // 方式 A：搖籤按鈕
     els.btnShake.addEventListener('click', () => triggerManualShake('button'));
 
-    // 方式 C：手指點擊 / 觸碰大籤筒
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -1893,7 +1845,6 @@
       }
     });
 
-    // 方式 B：手機陀螺儀／加速度感應求籤（自動開啟）
     function onDeviceMotion(e) {
       if (!state.gyroEnabled || state.isDrawing || els.page2.classList.contains('show')) return;
       const acc = e.accelerationIncludingGravity || e.acceleration;
@@ -2303,7 +2254,6 @@
       ctx.strokeStyle = '#f5c969';
       ctx.stroke();
 
-      // 迷你黃籤
       ctx.fillStyle = '#ffe338';
       ctx.strokeStyle = '#361210';
       ctx.lineWidth = 4;
@@ -2316,7 +2266,6 @@
         ctx.restore();
       });
 
-      // 迷你紅「抽」桶
       drawRoundRect(ctx, cx - 34, cy - 6, 68, 52, 12);
       ctx.fillStyle = '#cf3a35';
       ctx.fill();
@@ -2607,7 +2556,6 @@
 
       sparkles.rotation.y = t * 0.08;
 
-      // 控制微暈表情持續與恢復
       if (state.dizzyTimer > 0) {
         state.dizzyTimer = Math.max(0, state.dizzyTimer - dt);
         if (state.dizzyTimer === 0 && !state.isDrawing) {
@@ -2616,13 +2564,11 @@
       }
 
       if (state.shakeEnergy > 0.01) {
-        // 整個大籤筒 Q 彈搖晃
         const amp = state.shakeEnergy * 0.28;
         bucketPivot.rotation.z = Math.sin(t * 34) * amp;
         bucketPivot.rotation.x = Math.cos(t * 28) * (amp * 0.45);
         bucketPivot.position.y = -0.05 + Math.abs(Math.sin(t * 30)) * state.shakeEnergy * 0.16;
 
-        // 裡面的每一支表情籤跟著劇烈又獨立地左右晃動、上下跳動
         animeSticks.forEach((s) => {
           const u = s.userData;
           s.rotation.z = u.baseRotZ + Math.sin(t * 38 + u.phase) * state.shakeEnergy * 0.24;
@@ -2632,7 +2578,6 @@
 
         state.shakeEnergy *= Math.pow(0.18, dt);
       } else {
-        // 平時柔和呼吸微晃，讓每支萌籤像活過來一樣
         if (!state.gyroEnabled) {
           bucketPivot.rotation.z *= 0.88;
           bucketPivot.rotation.x *= 0.88;
@@ -2649,7 +2594,6 @@
         });
       }
 
-      // 出籤動畫：幸運萌籤緩緩從筒內躍出並旋轉展示
       if (state.stickRiseProgress > 0 && state.stickRiseProgress < 1) {
         state.stickRiseProgress = Math.min(1, state.stickRiseProgress + dt * 0.72);
         const p = state.stickRiseProgress;
