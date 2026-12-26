@@ -1,0 +1,2569 @@
+{\rtf1\ansi\ansicpg950\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fmodern\fcharset0 Courier;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs26 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 <!DOCTYPE html>\
+<html lang="zh-Hant">\
+<head>\
+  <meta charset="UTF-8" />\
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />\
+  <title>\uc0\u36554 \u20844 \u38728 \u31844  3D \u21205 \u28459 \u27714 \u31844 \u39208 \u65372 \u27801 \u30000 \u36554 \u20844 \u24287  Q \u29256 \u20114 \u21205  Web App</title>\
+  <link rel="preconnect" href="https://fonts.googleapis.com">\
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">\
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\
+  <style>\
+    :root \{\
+      --bg-dark: #251314;\
+      --bg-temple: #3b1c1c;\
+      --gold: #f5c969;\
+      --gold-deep: #c98d28;\
+      --crimson: #b82525;\
+      --crimson-dark: #7d1414;\
+      --paper: #fbf0d3;\
+      --paper-card: #fff8e7;\
+      --ink: #2c1715;\
+      --anime-border: #1e0d0c;\
+    \}\
+\
+    * \{\
+      box-sizing: border-box;\
+      -webkit-tap-highlight-color: transparent;\
+      user-select: none;\
+    \}\
+\
+    html, body \{\
+      margin: 0;\
+      padding: 0;\
+      width: 100%;\
+      height: 100%;\
+      overflow: hidden;\
+      background: radial-gradient(circle at 50% 25%, #532626 0%, #241112 70%, #15090a 100%);\
+      font-family: 'Noto Sans TC', sans-serif;\
+      color: #fff6e5;\
+    \}\
+\
+    /* 3D Canvas \uc0\u28415 \u29256 \u32972 \u26223  */\
+    #three-container \{\
+      position: fixed;\
+      inset: 0;\
+      z-index: 1;\
+      touch-action: none;\
+      cursor: grab;\
+    \}\
+    #three-container:active \{\
+      cursor: grabbing;\
+    \}\
+\
+    /* \uc0\u21205 \u28459 \u24863 \u38914 \u37096 \u26408 \u21310 \u33287 \u38899 \u25928 \u25511 \u21046  */\
+    .top-bar \{\
+      position: fixed;\
+      top: 0;\
+      left: 0;\
+      right: 0;\
+      z-index: 10;\
+      display: flex;\
+      justify-content: space-between;\
+      align-items: flex-start;\
+      padding: max(10px, env(safe-area-inset-top)) 14px 8px;\
+      pointer-events: none;\
+    \}\
+\
+    .temple-plaque \{\
+      pointer-events: auto;\
+      background: linear-gradient(180deg, #9e1b1b 0%, #6b0f0f 100%);\
+      border: 3px solid var(--gold);\
+      box-shadow: 0 4px 0 var(--anime-border), 0 0 18px rgba(245, 201, 105, 0.35);\
+      border-radius: 14px;\
+      padding: 6px 14px;\
+      display: flex;\
+      align-items: center;\
+      gap: 8px;\
+    \}\
+    .temple-plaque h1 \{\
+      margin: 0;\
+      font-family: 'Noto Serif TC', serif;\
+      font-size: 16px;\
+      font-weight: 900;\
+      letter-spacing: 2px;\
+      color: var(--gold);\
+      text-shadow: 1.5px 1.5px 0 #2b0707;\
+    \}\
+    .temple-badge \{\
+      font-size: 10px;\
+      background: var(--gold);\
+      color: #42120c;\
+      font-weight: 900;\
+      padding: 2px 6px;\
+      border-radius: 99px;\
+    \}\
+\
+    .audio-controls \{\
+      pointer-events: auto;\
+      display: flex;\
+      gap: 8px;\
+    \}\
+    .icon-btn \{\
+      background: rgba(34, 15, 15, 0.85);\
+      border: 2px solid var(--gold);\
+      color: var(--gold);\
+      border-radius: 12px;\
+      padding: 6px 10px;\
+      font-size: 12px;\
+      font-weight: 700;\
+      cursor: pointer;\
+      box-shadow: 0 3px 0 var(--anime-border);\
+      transition: transform 0.12s ease, background 0.2s;\
+      display: flex;\
+      align-items: center;\
+      gap: 4px;\
+    \}\
+    .icon-btn:active \{\
+      transform: translateY(2px);\
+      box-shadow: 0 1px 0 var(--anime-border);\
+    \}\
+    .icon-btn.off \{\
+      opacity: 0.6;\
+      border-color: #8c6c42;\
+      color: #d3b88c;\
+    \}\
+\
+    /* \uc0\u31532 \u19968 \u29256  UI \u35206 \u33995 \u23652  */\
+    #page1-ui \{\
+      position: fixed;\
+      inset: 0;\
+      z-index: 5;\
+      display: flex;\
+      flex-direction: column;\
+      justify-content: space-between;\
+      padding: calc(max(10px, env(safe-area-inset-top)) + 48px) 14px max(14px, env(safe-area-inset-bottom));\
+      pointer-events: none;\
+      transition: opacity 0.4s ease, transform 0.4s ease;\
+    \}\
+    #page1-ui.hidden \{\
+      opacity: 0;\
+      transform: scale(0.96);\
+      pointer-events: none;\
+    \}\
+\
+    /* \uc0\u20027 \u38988 \u36984 \u25799 \u21015  */\
+    .topic-panel \{\
+      pointer-events: auto;\
+      max-width: 520px;\
+      width: 100%;\
+      margin: 0 auto;\
+      text-align: center;\
+    \}\
+    .section-label \{\
+      font-size: 12px;\
+      letter-spacing: 5px;\
+      color: #f3d7a3;\
+      margin-bottom: 8px;\
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);\
+      font-weight: 700;\
+    \}\
+    .topic-grid \{\
+      display: flex;\
+      flex-wrap: wrap;\
+      justify-content: center;\
+      gap: 7px;\
+    \}\
+    .topic-chip \{\
+      background: rgba(34, 16, 16, 0.82);\
+      border: 2px solid #7d5b33;\
+      color: #f6e3c2;\
+      border-radius: 999px;\
+      padding: 6px 14px;\
+      font-size: 13px;\
+      font-weight: 700;\
+      cursor: pointer;\
+      transition: all 0.18s ease;\
+      box-shadow: 0 3px 0 rgba(0,0,0,0.65);\
+    \}\
+    .topic-chip.active \{\
+      background: linear-gradient(180deg, #cf2c2c 0%, #8f1616 100%);\
+      border-color: var(--gold);\
+      color: #fff9e6;\
+      transform: translateY(-1px);\
+      box-shadow: 0 3px 0 #3a0808, 0 0 12px rgba(245, 201, 105, 0.45);\
+    \}\
+\
+    /* \uc0\u32156 \u21512 \u36939 \u21218 \u23565 \u35441 \u26694  */\
+    .wish-box-wrap \{\
+      margin-top: 10px;\
+      background: rgba(30, 13, 13, 0.86);\
+      border: 2px solid var(--gold);\
+      border-radius: 16px;\
+      padding: 10px 12px;\
+      box-shadow: 0 5px 0 rgba(0,0,0,0.65);\
+      backdrop-filter: blur(6px);\
+      transition: all 0.25s ease;\
+      text-align: left;\
+    \}\
+    .wish-box-wrap.collapsed \{\
+      display: none;\
+    \}\
+    .wish-header \{\
+      display: flex;\
+      justify-content: space-between;\
+      align-items: center;\
+      margin-bottom: 6px;\
+      font-size: 12px;\
+      color: var(--gold);\
+      font-weight: 700;\
+    \}\
+    .sample-btn \{\
+      background: rgba(245, 201, 105, 0.18);\
+      border: 1px solid var(--gold);\
+      color: var(--gold);\
+      border-radius: 99px;\
+      padding: 2px 9px;\
+      font-size: 11px;\
+      cursor: pointer;\
+      font-weight: 700;\
+    \}\
+    #wish-input \{\
+      width: 100%;\
+      min-height: 58px;\
+      max-height: 100px;\
+      resize: none;\
+      background: rgba(255, 248, 231, 0.95);\
+      color: #2b1512;\
+      border: 2px solid #b58336;\
+      border-radius: 10px;\
+      padding: 8px 10px;\
+      font-size: 13px;\
+      font-family: 'Noto Sans TC', sans-serif;\
+      line-height: 1.45;\
+      outline: none;\
+      user-select: text;\
+    \}\
+    #wish-input:focus \{\
+      border-color: #d93636;\
+      box-shadow: 0 0 0 2px rgba(245, 201, 105, 0.4);\
+    \}\
+    .wish-footer \{\
+      display: flex;\
+      justify-content: space-between;\
+      align-items: center;\
+      margin-top: 5px;\
+      font-size: 11px;\
+      color: #e6cca0;\
+    \}\
+    .char-count.invalid \{\
+      color: #ff8e8e;\
+      font-weight: 700;\
+    \}\
+    .char-count.valid \{\
+      color: #8bf0a8;\
+      font-weight: 700;\
+    \}\
+\
+    /* Q \uc0\u29256 \u36554 \u20844 \u21205 \u28459 \u27683 \u27873 \u23565 \u35441  */\
+    .chibi-bubble \{\
+      pointer-events: none;\
+      max-width: 340px;\
+      margin: 6px auto 0;\
+      background: #fffdf5;\
+      color: #341612;\
+      border: 3px solid var(--anime-border);\
+      border-radius: 18px;\
+      padding: 7px 14px;\
+      font-size: 12.5px;\
+      font-weight: 800;\
+      text-align: center;\
+      box-shadow: 0 4px 0 var(--anime-border);\
+      position: relative;\
+      animation: floatBubble 2.4s ease-in-out infinite;\
+    \}\
+    .chibi-bubble::after \{\
+      content: "";\
+      position: absolute;\
+      bottom: -10px;\
+      left: 50%;\
+      transform: translateX(-50%);\
+      border-width: 10px 8px 0;\
+      border-style: solid;\
+      border-color: var(--anime-border) transparent transparent;\
+    \}\
+    @keyframes floatBubble \{\
+      0%, 100% \{ transform: translateY(0); \}\
+      50% \{ transform: translateY(-4px); \}\
+    \}\
+\
+    /* \uc0\u24213 \u37096 \u27714 \u31844 \u25511 \u21046 \u21312  */\
+    .bottom-panel \{\
+      pointer-events: auto;\
+      max-width: 500px;\
+      width: 100%;\
+      margin: 0 auto;\
+    \}\
+\
+    .spirit-meter-wrap \{\
+      background: rgba(24, 10, 10, 0.78);\
+      border: 2px solid #966b32;\
+      border-radius: 99px;\
+      height: 14px;\
+      margin-bottom: 8px;\
+      overflow: hidden;\
+      position: relative;\
+    \}\
+    .spirit-meter-bar \{\
+      height: 100%;\
+      width: 0%;\
+      background: linear-gradient(90deg, #f3a638, #ffe580, #ff5e5e);\
+      transition: width 0.25s ease;\
+    \}\
+    .spirit-meter-text \{\
+      position: absolute;\
+      inset: 0;\
+      font-size: 10px;\
+      font-weight: 800;\
+      display: flex;\
+      align-items: center;\
+      justify-content: center;\
+      color: #fff;\
+      text-shadow: 0 1px 2px #000;\
+    \}\
+\
+    .guide-banner \{\
+      background: linear-gradient(90deg, rgba(140, 24, 24, 0.15), rgba(168, 29, 29, 0.85), rgba(140, 24, 24, 0.15));\
+      border-top: 1px solid rgba(245, 201, 105, 0.5);\
+      border-bottom: 1px solid rgba(245, 201, 105, 0.5);\
+      padding: 8px 12px;\
+      text-align: center;\
+      margin-bottom: 10px;\
+      border-radius: 10px;\
+    \}\
+    .guide-main \{\
+      font-size: 13.5px;\
+      font-weight: 800;\
+      color: #fff3d1;\
+      text-shadow: 0 2px 3px rgba(0,0,0,0.8);\
+    \}\
+    .guide-sub \{\
+      font-size: 11.5px;\
+      color: #ffd982;\
+      margin-top: 3px;\
+    \}\
+\
+    .action-row \{\
+      display: grid;\
+      grid-template-columns: 1.25fr 1fr;\
+      gap: 10px;\
+    \}\
+    .btn-primary \{\
+      background: linear-gradient(180deg, #e0372b 0%, #991815 100%);\
+      border: 3px solid var(--gold);\
+      color: #fff9e8;\
+      border-radius: 16px;\
+      padding: 13px 14px;\
+      font-family: 'Noto Serif TC', serif;\
+      font-size: 19px;\
+      font-weight: 900;\
+      letter-spacing: 6px;\
+      cursor: pointer;\
+      box-shadow: 0 5px 0 #3a0707, 0 0 18px rgba(224, 55, 43, 0.45);\
+      transition: transform 0.1s ease, filter 0.2s;\
+    \}\
+    .btn-primary:active \{\
+      transform: translateY(3px);\
+      box-shadow: 0 2px 0 #3a0707;\
+    \}\
+    .btn-primary:disabled \{\
+      filter: grayscale(0.4) brightness(0.7);\
+      cursor: not-allowed;\
+    \}\
+\
+    .btn-gyro \{\
+      background: linear-gradient(180deg, #3c211d 0%, #241210 100%);\
+      border: 2.5px solid var(--gold);\
+      color: var(--gold);\
+      border-radius: 16px;\
+      padding: 10px 10px;\
+      font-size: 13px;\
+      font-weight: 800;\
+      cursor: pointer;\
+      box-shadow: 0 5px 0 #140807;\
+      display: flex;\
+      flex-direction: column;\
+      align-items: center;\
+      justify-content: center;\
+      gap: 2px;\
+      transition: all 0.15s ease;\
+    \}\
+    .btn-gyro.active \{\
+      background: linear-gradient(180deg, #2b6e44 0%, #184228 100%);\
+      border-color: #9ff7be;\
+      color: #e6ffef;\
+      box-shadow: 0 5px 0 #0b2415, 0 0 14px rgba(130, 240, 168, 0.4);\
+    \}\
+    .btn-gyro:active \{\
+      transform: translateY(3px);\
+    \}\
+\
+    .mini-tip \{\
+      text-align: center;\
+      font-size: 11px;\
+      color: #dfbe89;\
+      margin-top: 7px;\
+      opacity: 0.9;\
+    \}\
+\
+    /* \uc0\u31532 \u20108 \u29256 \u65306 \u23560 \u26989 \u35299 \u31844 \u21367 \u36600 \u35222 \u31383  */\
+    #page2-modal \{\
+      position: fixed;\
+      inset: 0;\
+      z-index: 20;\
+      background: rgba(18, 7, 8, 0.78);\
+      backdrop-filter: blur(8px);\
+      display: none;\
+      align-items: center;\
+      justify-content: center;\
+      padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));\
+      animation: fadeInModal 0.35s ease;\
+    \}\
+    #page2-modal.show \{\
+      display: flex;\
+    \}\
+    @keyframes fadeInModal \{\
+      from \{ opacity: 0; transform: scale(0.94); \}\
+      to \{ opacity: 1; transform: scale(1); \}\
+    \}\
+\
+    .fortune-scroll \{\
+      width: 100%;\
+      max-width: 560px;\
+      max-height: 92vh;\
+      background: linear-gradient(180deg, #fdf3d8 0%, #f5e2b5 100%);\
+      color: var(--ink);\
+      border: 4px solid #8a1d19;\
+      outline: 2px solid var(--gold);\
+      border-radius: 22px;\
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);\
+      display: flex;\
+      flex-direction: column;\
+      overflow: hidden;\
+    \}\
+\
+    .scroll-header \{\
+      background: linear-gradient(90deg, #7e1414, #ad2222, #7e1414);\
+      padding: 12px 16px;\
+      display: flex;\
+      align-items: center;\
+      justify-content: space-between;\
+      border-bottom: 3px solid var(--gold);\
+    \}\
+    .scroll-header-title \{\
+      font-family: 'Noto Serif TC', serif;\
+      color: var(--gold);\
+      font-size: 16px;\
+      font-weight: 900;\
+      letter-spacing: 2px;\
+    \}\
+    .scroll-date-badge \{\
+      font-size: 11px;\
+      background: rgba(0,0,0,0.35);\
+      color: #ffe8b3;\
+      padding: 3px 9px;\
+      border-radius: 99px;\
+      border: 1px solid rgba(245, 201, 105, 0.5);\
+    \}\
+\
+    .scroll-body \{\
+      padding: 16px;\
+      overflow-y: auto;\
+      -webkit-overflow-scrolling: touch;\
+      flex: 1;\
+      user-select: text;\
+    \}\
+\
+    .lot-hero \{\
+      display: flex;\
+      align-items: center;\
+      gap: 14px;\
+      background: var(--paper-card);\
+      border: 2px solid #d4af6a;\
+      border-radius: 16px;\
+      padding: 14px;\
+      margin-bottom: 12px;\
+      box-shadow: 0 3px 0 rgba(138, 29, 25, 0.15);\
+    \}\
+    .seal-stamp \{\
+      width: 68px;\
+      height: 68px;\
+      flex-shrink: 0;\
+      border-radius: 14px;\
+      display: flex;\
+      flex-direction: column;\
+      align-items: center;\
+      justify-content: center;\
+      font-family: 'Noto Serif TC', serif;\
+      font-size: 24px;\
+      font-weight: 900;\
+      line-height: 1.05;\
+      color: #fff6dc;\
+      border: 3px solid #f7cf74;\
+      box-shadow: 0 4px 0 rgba(0,0,0,0.35);\
+    \}\
+    .seal-stamp.good \{ background: linear-gradient(180deg, #c92620, #8a110e); \}\
+    .seal-stamp.mid \{ background: linear-gradient(180deg, #c47e18, #8c5209); \}\
+    .seal-stamp.bad \{ background: linear-gradient(180deg, #4b3d59, #2b2136); \}\
+\
+    .lot-meta \{\
+      flex: 1;\
+    \}\
+    .lot-number-row \{\
+      display: flex;\
+      align-items: center;\
+      gap: 8px;\
+      flex-wrap: wrap;\
+    \}\
+    .lot-number \{\
+      font-family: 'Noto Serif TC', serif;\
+      font-size: 22px;\
+      font-weight: 900;\
+      color: #7d1414;\
+    \}\
+    .lot-grade-pill \{\
+      font-size: 12px;\
+      font-weight: 800;\
+      padding: 2px 9px;\
+      border-radius: 99px;\
+      background: #8a1d19;\
+      color: #ffeaad;\
+    \}\
+    .lot-motto \{\
+      font-size: 13.5px;\
+      color: #6b451c;\
+      font-weight: 700;\
+      margin-top: 4px;\
+    \}\
+\
+    .poem-card \{\
+      background: linear-gradient(180deg, #fffdf6 0%, #f9ecd0 100%);\
+      border: 2px solid #c99d4e;\
+      border-radius: 14px;\
+      padding: 14px 12px;\
+      text-align: center;\
+      margin-bottom: 14px;\
+      position: relative;\
+    \}\
+    .poem-line \{\
+      font-family: 'Noto Serif TC', serif;\
+      font-size: 18px;\
+      font-weight: 900;\
+      color: #3a1410;\
+      letter-spacing: 3px;\
+      line-height: 1.75;\
+    \}\
+\
+    .analysis-section \{\
+      background: var(--paper-card);\
+      border: 1.5px solid #d9bc82;\
+      border-radius: 14px;\
+      padding: 12px 14px;\
+      margin-bottom: 10px;\
+    \}\
+    .analysis-title \{\
+      font-family: 'Noto Serif TC', serif;\
+      font-size: 14.5px;\
+      font-weight: 900;\
+      color: #8c1919;\
+      margin-bottom: 6px;\
+      display: flex;\
+      align-items: center;\
+      gap: 6px;\
+    \}\
+    .analysis-text \{\
+      font-size: 13.5px;\
+      line-height: 1.68;\
+      color: #36201a;\
+      margin: 0;\
+    \}\
+\
+    .wuxing-grid \{\
+      display: grid;\
+      grid-template-columns: repeat(2, 1fr);\
+      gap: 8px;\
+      margin-top: 8px;\
+    \}\
+    .wuxing-item \{\
+      background: #f6e7c4;\
+      border: 1px solid #d6b26f;\
+      border-radius: 10px;\
+      padding: 8px 10px;\
+      font-size: 12px;\
+    \}\
+    .wuxing-item strong \{\
+      display: block;\
+      color: #8a1d19;\
+      font-size: 11.5px;\
+      margin-bottom: 2px;\
+    \}\
+\
+    .advice-list \{\
+      margin: 6px 0 0;\
+      padding-left: 18px;\
+      font-size: 13.2px;\
+      line-height: 1.68;\
+      color: #36201a;\
+    \}\
+    .advice-list li \{\
+      margin-bottom: 4px;\
+    \}\
+\
+    /* \uc0\u31532 \u20108 \u29256 \u24213 \u37096 \u25805 \u20316 \u21015 \u65288 \u21547 \u21295 \u20986  PNG \u33287 \u20998 \u20139  IG/WhatsApp\u65289  */\
+    .scroll-footer \{\
+      padding: 10px 14px 12px;\
+      background: #efd9aa;\
+      border-top: 2px solid #cfa960;\
+      display: flex;\
+      flex-direction: column;\
+      gap: 8px;\
+    \}\
+    .footer-row-share \{\
+      display: grid;\
+      grid-template-columns: 1fr 1fr;\
+      gap: 8px;\
+    \}\
+    .footer-row-main \{\
+      display: grid;\
+      grid-template-columns: 1.25fr 1fr 0.75fr;\
+      gap: 8px;\
+    \}\
+    .footer-btn \{\
+      border-radius: 12px;\
+      padding: 10px 8px;\
+      font-size: 13px;\
+      font-weight: 800;\
+      cursor: pointer;\
+      border: 2px solid #7d1414;\
+      transition: transform 0.1s ease, filter 0.15s;\
+      display: flex;\
+      align-items: center;\
+      justify-content: center;\
+      gap: 4px;\
+    \}\
+    .footer-btn:active \{ transform: translateY(2px); \}\
+    .footer-btn.red \{\
+      background: linear-gradient(180deg, #c92620, #8a110e);\
+      color: #fff6dc;\
+      border-color: #5c0c09;\
+    \}\
+    .footer-btn.gold \{\
+      background: linear-gradient(180deg, #f5c969, #d49b2d);\
+      color: #3d150c;\
+      border-color: #9e6b14;\
+    \}\
+    .footer-btn.ig \{\
+      background: linear-gradient(135deg, #d62976 0%, #fa7e1e 55%, #25d366 100%);\
+      color: #ffffff;\
+      border-color: #59162e;\
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);\
+    \}\
+    .footer-btn.png \{\
+      background: linear-gradient(180deg, #3c5a99, #243b6b);\
+      color: #fff8e7;\
+      border-color: #162647;\
+    \}\
+    .footer-btn.plain \{\
+      background: #fff8e7;\
+      color: #5a2b1d;\
+      border-color: #b58d4c;\
+    \}\
+\
+    /* PNG \uc0\u22294 \u21345 \u38928 \u35261 \u33287 \u38263 \u25353 \u20786 \u23384 \u35222 \u31383  */\
+    #png-preview-modal \{\
+      position: fixed;\
+      inset: 0;\
+      z-index: 35;\
+      background: rgba(12, 5, 6, 0.88);\
+      backdrop-filter: blur(8px);\
+      display: none;\
+      align-items: center;\
+      justify-content: center;\
+      padding: 16px;\
+    \}\
+    #png-preview-modal.show \{\
+      display: flex;\
+    \}\
+    .png-modal-box \{\
+      width: 100%;\
+      max-width: 420px;\
+      max-height: 92vh;\
+      background: #2b1414;\
+      border: 3px solid var(--gold);\
+      border-radius: 20px;\
+      padding: 14px;\
+      display: flex;\
+      flex-direction: column;\
+      align-items: center;\
+      gap: 10px;\
+      box-shadow: 0 14px 40px rgba(0,0,0,0.8);\
+    \}\
+    .png-modal-title \{\
+      font-family: 'Noto Serif TC', serif;\
+      color: var(--gold);\
+      font-size: 16px;\
+      font-weight: 900;\
+      text-align: center;\
+    \}\
+    .png-modal-tip \{\
+      font-size: 12px;\
+      color: #f6dfaf;\
+      text-align: center;\
+      line-height: 1.4;\
+    \}\
+    #png-preview-img \{\
+      max-width: 100%;\
+      max-height: 58vh;\
+      border-radius: 12px;\
+      border: 2px solid rgba(245, 201, 105, 0.65);\
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);\
+      object-fit: contain;\
+      user-select: auto;\
+      -webkit-touch-callout: default;\
+    \}\
+    .png-modal-actions \{\
+      width: 100%;\
+      display: grid;\
+      grid-template-columns: 1fr 1fr 0.7fr;\
+      gap: 8px;\
+    \}\
+\
+    /* \uc0\u39108 \u28014 \u25552 \u31034  Toast */\
+    #toast \{\
+      position: fixed;\
+      top: 72px;\
+      left: 50%;\
+      transform: translateX(-50%) translateY(-10px);\
+      z-index: 50;\
+      background: rgba(30, 11, 11, 0.94);\
+      border: 2px solid var(--gold);\
+      color: #fff3d1;\
+      padding: 9px 18px;\
+      border-radius: 99px;\
+      font-size: 13px;\
+      font-weight: 700;\
+      opacity: 0;\
+      pointer-events: none;\
+      transition: all 0.25s ease;\
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);\
+      white-space: nowrap;\
+      max-width: 92vw;\
+      overflow: hidden;\
+      text-overflow: ellipsis;\
+    \}\
+    #toast.show \{\
+      opacity: 1;\
+      transform: translateX(-50%) translateY(0);\
+    \}\
+  </style>\
+</head>\
+<body>\
+  <!-- 3D \uc0\u21205 \u28459 \u22580 \u26223 \u23481 \u22120  -->\
+  <div id="three-container"></div>\
+\
+  <!-- \uc0\u38914 \u37096 \u26408 \u21310 \u33287 \u38899 \u27138 \u38899 \u25928 \u25511 \u21046  -->\
+  <header class="top-bar">\
+    <div class="temple-plaque">\
+      <h1>\uc0\u27801 \u30000 \u36554 \u20844 \u24287 </h1>\
+      <span class="temple-badge">3D \uc0\u21205 \u28459 \u29256 </span>\
+    </div>\
+    <div class="audio-controls">\
+      <button id="btn-bgm" class="icon-btn off" type="button">\uc0\u55356 \u57269  \u38899 \u27138 \u65306 \u38364 </button>\
+      <button id="btn-sfx" class="icon-btn" type="button">\uc0\u55357 \u56586  \u38899 \u25928 \u65306 \u38283 </button>\
+    </div>\
+  </header>\
+\
+  <!-- \uc0\u31532 \u19968 \u29256 \u27714 \u31844 \u20171 \u38754  -->\
+  <main id="page1-ui">\
+    <section class="topic-panel">\
+      <div class="section-label">\uc0\u35488  \u24515  \u25152  \u21839 </div>\
+      <div class="topic-grid" id="topic-grid">\
+        <button class="topic-chip active" data-topic="\uc0\u32156 \u21512 \u36939 \u21218 " type="button">\u32156 \u21512 \u36939 \u21218 </button>\
+        <button class="topic-chip" data-topic="\uc0\u20107 \u26989 " type="button">\u20107 \u26989 </button>\
+        <button class="topic-chip" data-topic="\uc0\u23416 \u26989 " type="button">\u23416 \u26989 </button>\
+        <button class="topic-chip" data-topic="\uc0\u20581 \u24247 " type="button">\u20581 \u24247 </button>\
+        <button class="topic-chip" data-topic="\uc0\u24863 \u24773 " type="button">\u24863 \u24773 </button>\
+        <button class="topic-chip" data-topic="\uc0\u36001 \u36939 " type="button">\u36001 \u36939 </button>\
+      </div>\
+\
+      <!-- \uc0\u32156 \u21512 \u36939 \u21218 \u23560 \u23660 \u24515 \u39000 \u23565 \u35441 \u26694  (10-1000\u23383 \u21547 \u27161 \u40670 ) -->\
+      <div class="wish-box-wrap" id="wish-box-wrap">\
+        <div class="wish-header">\
+          <span>\uc0\u9997 \u65039  \u23531 \u19979 \u20320 \u24819 \u21839 \u36554 \u20844 \u30340 \u24515 \u39000 \u25110 \u21839 \u38988 \u65288 10\'961000 \u23383 \u65289 </span>\
+          <button class="sample-btn" id="btn-sample-wish" type="button">\uc0\u10024  \u22635 \u20837 \u31684 \u20363 </button>\
+        </div>\
+        <textarea id="wish-input" maxlength="1000" placeholder="\uc0\u20363 \u22914 \u65306 \u25105 \u24819 \u21839 \u20170 \u24180 \u36681 \u24037 \u30332 \u23637 \u26159 \u21542 \u38918 \u21033 \u65311 \u26410 \u20358 \u19968 \u24180 \u36001 \u36939 \u21450 \u20154 \u38555 \u26041 \u38754 \u26377 \u20160 \u40636 \u38656 \u35201 \u27880 \u24847 \u65311 "></textarea>\
+        <div class="wish-footer">\
+          <span id="wish-hint">\uc0\u35531 \u36664 \u20837  10 \u33267  1000 \u23383 \u65288 \u21253 \u25324 \u27161 \u40670 \u31526 \u34399 \u65289 </span>\
+          <span id="char-count" class="char-count invalid">0 / 1000 \uc0\u23383 </span>\
+        </div>\
+      </div>\
+\
+      <div class="chibi-bubble" id="chibi-bubble">\
+        Q\uc0\u29256 \u36554 \u20844 \u65306 \u12300 \u21892 \u20449 \u20320 \u22909 \u65281 \u35488 \u24515 \u40664 \u24565 \u25152 \u27714 \u20043 \u20107 \u65292 \u21487 \u25353 \u25507 \u12289 \u36629 \u35320 \u31844 \u31570 \u25110 \u25622 \u26179 \u25163 \u27231 \u27714 \u31844 \u21568 \u65281 \u12301 \
+      </div>\
+    </section>\
+\
+    <section class="bottom-panel">\
+      <div class="spirit-meter-wrap">\
+        <div class="spirit-meter-bar" id="spirit-bar"></div>\
+        <div class="spirit-meter-text" id="spirit-text">\uc0\u35488 \u24515 \u24863 \u25033 \u24230 \u65306 0%</div>\
+      </div>\
+\
+      <div class="guide-banner">\
+        <div class="guide-main" id="guide-main">\uc0\u38617 \u25163 \u25447 \u31570 \u65292 \u35488 \u24515 \u40664 \u24565 \u25152 \u21839 \u20043 \u20107 </div>\
+        <div class="guide-sub" id="guide-sub">\uc0\u26041 \u24335 \u65306 \u9312  \u25353 \u12300 \u25622 \u31844 \u12301 \u25507 \u12288 \u9313  \u25163 \u25351 \u40670 \u35320  3D \u31844 \u31570 \u12288 \u9314  \u25622 \u26179 \u25163 \u27231 </div>\
+      </div>\
+\
+      <div class="action-row">\
+        <button id="btn-shake" class="btn-primary" type="button">\uc0\u25622  \u31844 </button>\
+        <button id="btn-gyro" class="btn-gyro" type="button">\
+          <span>\uc0\u55357 \u56561  \u21855 \u29992 \u25622 \u26179 \u27714 \u31844 </span>\
+          <span style="font-size:10px;opacity:0.85;" id="gyro-sub">\uc0\u25163 \u27231 \u38464 \u34746 \u20736 \u24863 \u25033 </span>\
+        </button>\
+      </div>\
+      <div class="mini-tip">\uc0\u55357 \u56481  \u23567 \u24425 \u34507 \u65306 \u40670 \u25802 \u31070 \u22727 \u20841 \u26049 \u30340 \u12300 \u40643 \u37329 \u39080 \u36554 \u12301 \u25110 \u12300 Q\u29256 \u36554 \u20844 \u12301 \u21487 \u20197 \u36681 \u36939 \u20114 \u21205 \u65281 </div>\
+    </section>\
+  </main>\
+\
+  <!-- \uc0\u31532 \u20108 \u29256 \u65306 \u36554 \u20844 \u31844 \u25991 \u33287 \u23560 \u26989 \u35299 \u31844 \u35222 \u31383  -->\
+  <div id="page2-modal" role="dialog" aria-modal="true">\
+    <div class="fortune-scroll">\
+      <div class="scroll-header">\
+        <div class="scroll-header-title">\uc0\u55356 \u57326  \u36554 \u20844 \u38728 \u31844 \u65294 \u23560 \u26989 \u35299 \u31844 </div>\
+        <div class="scroll-date-badge" id="result-date-badge">\uc0\u36617 \u20837 \u20013 ...</div>\
+      </div>\
+\
+      <div class="scroll-body" id="scroll-body">\
+        <div class="lot-hero">\
+          <div class="seal-stamp good" id="result-seal">\uc0\u22823 <br>\u21513 </div>\
+          <div class="lot-meta">\
+            <div class="lot-number-row">\
+              <span class="lot-number" id="result-lot-num">\uc0\u31532 \u19968 \u31844 </span>\
+              <span class="lot-grade-pill" id="result-lot-grade">\uc0\u19978 \u31844 </span>\
+            </div>\
+            <div class="lot-motto" id="result-lot-motto">\uc0\u12300 \u29376 \u20803 \u21450 \u31532 \u65294 \u26149 \u39080 \u24471 \u24847 \u12301 </div>\
+          </div>\
+        </div>\
+\
+        <div class="poem-card" id="result-poem"></div>\
+\
+        <div class="analysis-section">\
+          <div class="analysis-title">\uc0\u55357 \u56540  \u23560 \u26989 \u35299 \u31844 \u23478 \u65294 \u31844 \u24847 \u31934 \u35299 </div>\
+          <p class="analysis-text" id="result-core"></p>\
+        </div>\
+\
+        <div class="analysis-section">\
+          <div class="analysis-title" id="result-topic-title">\uc0\u55356 \u57263  \u37341 \u23565 \u25152 \u21839 \u20107 \u38917 \u25209 \u26039 </div>\
+          <p class="analysis-text" id="result-topic-analysis"></p>\
+        </div>\
+\
+        <div class="analysis-section">\
+          <div class="analysis-title">\uc0\u55357 \u56517  \u30070 \u26085 \u22825 \u26178 \u33287 \u19979 \u19968 \u24180 \u27969 \u24180 \u25512 \u28436 \u65288 +365\u26085 \u65289 </div>\
+          <p class="analysis-text" id="result-timeline"></p>\
+          <div class="wuxing-grid" id="result-wuxing-grid"></div>\
+        </div>\
+\
+        <div class="analysis-section">\
+          <div class="analysis-title">\uc0\u55358 \u56813  \u20116 \u34892 \u34899 \u25976 \u65294 \u21152 \u24375 \u36939 \u21218 \u33287 \u21270 \u35299 \u20043 \u36947 </div>\
+          <ul class="advice-list" id="result-advice"></ul>\
+        </div>\
+      </div>\
+\
+      <div class="scroll-footer">\
+        <div class="footer-row-share">\
+          <button class="footer-btn png" id="btn-save-png" type="button">\uc0\u55357 \u56764 \u65039  \u21295 \u20986  PNG \u22294 \u21345 </button>\
+          <button class="footer-btn ig" id="btn-share-png" type="button">\uc0\u55357 \u56548  \u20998 \u20139  IG / WhatsApp</button>\
+        </div>\
+        <div class="footer-row-main">\
+          <button class="footer-btn red" id="btn-redraw" type="button">\uc0\u20877 \u27714 \u19968 \u31844 </button>\
+          <button class="footer-btn gold" id="btn-copy" type="button">\uc0\u55357 \u56523  \u35079 \u35069 \u25991 \u23383 </button>\
+          <button class="footer-btn plain" id="btn-close-modal" type="button">\uc0\u25910 \u36215 </button>\
+        </div>\
+      </div>\
+    </div>\
+  </div>\
+\
+  <!-- PNG \uc0\u22294 \u21345 \u38928 \u35261 \u33287 \u38263 \u25353 \u20786 \u23384 \u35222 \u31383  -->\
+  <div id="png-preview-modal" role="dialog" aria-modal="true">\
+    <div class="png-modal-box">\
+      <div class="png-modal-title">\uc0\u10024  \u20320 \u30340 \u23560 \u23660 \u36554 \u20844 \u38728 \u31844 \u22294 \u21345 \u24050 \u29983 \u25104 </div>\
+      <div class="png-modal-tip">\uc0\u55357 \u56561  \u25163 \u27231 \u29992 \u25142 \u21487 <strong>\u38263 \u25353 \u19979 \u26041 \u22294 \u29255 </strong>\u20786 \u23384 \u21040 \u30456 \u31807 \u65292 \u25110 \u40670 \u25802 \u25353 \u37397 \u30452 \u25509 \u19979 \u36617 \u65295 \u20998 \u20139 \u21040  IG\u12289 WhatsApp\u65281 </div>\
+      <img id="png-preview-img" alt="\uc0\u36554 \u20844 \u38728 \u31844 \u32080 \u26524 \u22294 \u21345 " />\
+      <div class="png-modal-actions">\
+        <button class="footer-btn png" id="btn-download-now" type="button">\uc0\u11015 \u65039  \u19979 \u36617  PNG</button>\
+        <button class="footer-btn ig" id="btn-share-now" type="button">\uc0\u55357 \u56548  \u31435 \u21363 \u20998 \u20139 </button>\
+        <button class="footer-btn plain" id="btn-close-png" type="button">\uc0\u38364 \u38281 </button>\
+      </div>\
+    </div>\
+  </div>\
+\
+  <div id="toast"></div>\
+\
+  <script>\
+    /* =========================================================================\
+       \uc0\u19968 \u12289 \u27491 \u23447 \u27801 \u30000 \u36554 \u20844 \u24287  96 \u25903 \u38728 \u31844 \u36039 \u26009 \u24235 \
+       \uc0\u19978 \u31844 \u65306 35 \u25903 \u65372 \u20013 \u31844 \u65306 44 \u25903 \u65372 \u19979 \u31844 \u65306 17 \u25903 \u65288 \u20849  96 \u25903 \u65289 \
+       \uc0\u26684 \u24335 \u65306 [\u32232 \u34399 , \u31561 \u31532 ('\u19978 '|'\u20013 '|'\u19979 '), \u21513 \u20982 \u21360 \u31456 , \u22235 \u23383 \u31844 \u38988 , \u23436 \u25972 \u22235 \u21477 \u31844 \u25991 , \u20116 \u34892 \u23660 \u24615 ]\
+       ========================================================================= */\
+    const CHE_KUNG_LOTS = [\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+      ,\
+,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+     ,\
+      ,,\
+,\
+,\
+     ,\
+     ,\
+     ,\
+,\
+     ,\
+     ,\
+     ,\
+     ,\
+      [38, '\uc0\u20013 ', '\u23567 \u21513 ', '\u21209 \u23526 \u33258 \u23432 \u65294 \u33707 \u36894 \u33521 \u35946 ', '\u20154 \u26495 \u39640 \u26525 \u27714 \u30495 \u33756 \u65292 \u25105 \u21521 \u20302 \u37002 \u25342 \u33445 \u34193 \u65307 \u23194 \u22887 \u19981 \u22914 \u21435 \u23194 \u28790 \u65292 \u33707 \u25945 \u27493 \u29557 \u36894 \u33521 \u35946 \u12290 ', '\u26408 '],\
+ [39, '\uc0\u19979 ', '\u20013 \u20982 ', '\u24613 \u28010 \u34892 \u33311 \u65294 \u38752 \u23736 \u28858 \u31337 ', '\u24573 \u36935 \u33311 \u26987 \u36942 \u21069 \u28760 \u65292 \u31337 \u34389 \u36996 \u38920 \u23736 \u35041 \u34892 \u65307 \u24656 \u24597 \u19968 \u26178 \u39080 \u28010 \u24613 \u65292 \u26041 \u30693 \u36914 \u36864 \u20841 \u38957 \u38627 \u12290 ', '\u27700 '],\
+      [40, '\uc0\u19978 ', '\u22823 \u21513 ', '\u20154 \u21644 \u31119 \u33267 \u65294 \u38272 \u21069 \u32893 \u38899 ', '\u31070 \u26377 \u38728 \u31805 \u23526 \u22577 \u21531 \u65292 \u20154 \u21644 \u32066 \u26159 \u31119 \u20358 \u33256 \u65307 \u38622 \u40180 \u29356 \u21536 \u19977 \u26356 \u36215 \u65292 \u26089 \u21521 \u38272 \u21069 \u32893 \u22909 \u38899 \u12290 ', '\u26408 '],\
+      [41, '\uc0\u20013 ', '\u23567 \u20982 ', '\u36814 \u38627 \u32780 \u19978 \u65294 \u33707 \u30031 \u36763 \u21214 ', '\u25885 \u34915 \u27442 \u36942 \u28760 \u38957 \u28023 \u65292 \u36681 \u35336 \u22238 \u20358 \u24597 \u28629 \u36523 \u65307 \u20154 \u33509 \u19981 \u20449 \u36763 \u33510 \u20107 \u65292 \u20309 \u33021 \u21462 \u24471 \u20445 \u23433 \u23527 \u12290 ', '\u27700 '],\
+      [42, '\uc0\u20013 ', '\u23567 \u21513 ', '\u25259 \u26143 \u21220 \u21214 \u65294 \u22825 \u36060 \u24681 \u28580 ', '\u21069 \u32773 \u25259 \u26143 \u24118 \u26376 \u20358 \u65292 \u22810 \u26041 \u39770 \u29557 \u26410 \u24605 \u22238 \u65307 \u20170 \u26397 \u22825 \u19978 \u21152 \u24681 \u28580 \u65292 \u33258 \u26377 \u40607 \u20818 \u29694 \u20986 \u20358 \u12290 ', '\u28779 '],\
+      [43, '\uc0\u19979 ', '\u22823 \u20982 ', '\u35469 \u28165 \u26041 \u21521 \u65294 \u21450 \u26089 \u27490 \u25613 ', '\u36212 \u28023 \u28760 \u38957 \u19981 \u24489 \u22238 \u65292 \u21839 \u21517 \u21839 \u21033 \u32317 \u25104 \u28784 \u65307 \u27931 \u38525 \u20154 \u36947 \u33457 \u22914 \u37670 \u65292 \u33021 \u26377 \u36898 \u26149 \u24190 \u24230 \u38283 \u12290 ', '\u27700 '],\
+      [44, '\uc0\u19978 ', '\u22823 \u21513 ', '\u25308 \u23559 \u30331 \u22727 \u65294 \u28023 \u26191 \u27827 \u28165 ', '\u22727 \u28858 \u30343 \u26397 \u25308 \u23559 \u30331 \u65292 \u30331 \u22727 \u20415 \u25226 \u20196 \u20358 \u34892 \u65307 \u28023 \u26191 \u27827 \u28165 \u27665 \u23433 \u27138 \u65292 \u19981 \u21214 \u30002 \u20881 \u20063 \u22826 \u24179 \u12290 ', '\u37329 '],\
+      [45, '\uc0\u20013 ', '\u23567 \u20982 ', '\u26410 \u38632 \u32162 \u32326 \u65294 \u38450 \u24739 \u26410 \u28982 ', '\u19979 \u25163 \u38920 \u25945 \u19968 \u37196 \u20808 \u65292 \u19990 \u24773 \u23616 \u38754 \u33510 \u24466 \u28982 \u65307 \u31309 \u34218 \u27511 \u28779 \u38750 \u28961 \u20107 \u65292 \u35672 \u32773 \u33021 \u30693 \u28779 \u26410 \u29123 \u12290 ', '\u28779 '],\
+      [46, '\uc0\u19978 ', '\u22823 \u21513 ', '\u26681 \u28145 \u33922 \u22266 \u65294 \u26159 \u38750 \u33258 \u26126 ', '\u26681 \u28145 \u19981 \u25084 \u39080 \u25622 \u21205 \u65292 \u27969 \u28609 \u35504 \u30693 \u21407 \u26159 \u28165 \u65307 \u23448 \u26377 \u27491 \u26781 \u27665 \u26377 \u29702 \u65292 \u20309 \u24833 \u28961 \u20107 \u19981 \u20998 \u26126 \u12290 ', '\u26408 '],\
+      [47, '\uc0\u20013 ', '\u23567 \u21513 ', '\u26126 \u36776 \u30495 \u20605 \u65294 \u24515 \u19981 \u26151 \u26127 ', '\u30475 \u30772 \u20961 \u22645 \u19990 \u19978 \u20154 \u65292 \u30495 \u20551 \u20998 \u26126 \u35912 \u26151 \u26127 \u65307 \u33509 \u33021 \u35672 \u24471 \u31070 \u20185 \u21270 \u65292 \u20998 \u26126 \u22825 \u22320 \u26377 \u39740 \u31070 \u12290 ', '\u37329 '],\
+      [48, '\uc0\u19978 ', '\u20013 \u21513 ', '\u31119 \u20154 \u30456 \u21512 \u65294 \u38738 \u38642 \u24471 \u36335 ', '\u21839 \u21340 \u27714 \u31070 \u31150 \u22320 \u20185 \u65292 \u20559 \u38506 \u20808 \u23429 \u31119 \u20154 \u37002 \u65307 \u31119 \u20154 \u24517 \u23450 \u30456 \u21644 \u21512 \u65292 \u33258 \u26377 \u31070 \u27086 \u19978 \u20061 \u22825 \u12290 ', '\u22303 '],\
+ [49, '\uc0\u19979 ', '\u22823 \u20982 ', '\u20358 \u36335 \u19981 \u26126 \u65294 \u27877 \u29254 \u38627 \u25206 ', '\u20358 \u36335 \u26126 \u20846 \u24489 \u19981 \u26126 \u65292 \u19981 \u26126 \u33707 \u35201 \u33287 \u20182 \u30495 \u65307 \u27877 \u29254 \u20670 \u36300 \u36996 \u22478 \u22303 \u65292 \u32305 \u28982 \u31070 \u25206 \u20063 \u38627 \u34892 \u12290 ', '\u22303 '],\
+      [50, '\uc0\u19978 ', '\u20013 \u21513 ', '\u20037 \u22256 \u36898 \u29983 \u65294 \u32085 \u34389 \u26377 \u26041 ', '\u22256 \u29978 \u38626 \u23478 \u27506 \u26376 \u38263 \u65292 \u22833 \u32676 \u23396 \u38593 \u27491 \u24605 \u37327 \u65307 \u39340 \u29275 \u19981 \u21450 \u32066 \u38920 \u21450 \u65292 \u32305 \u20107 \u28961 \u26041 \u21371 \u26377 \u26041 \u12290 ', '\u37329 '],\
+      [51, '\uc0\u20013 ', '\u23567 \u20982 ', '\u24453 \u26178 \u32780 \u21205 \u65294 \u21247 \u32791 \u26681 \u22522 ', '\u20107 \u26989 \u27714 \u35584 \u19988 \u24453 \u26178 \u65292 \u33509 \u28982 \u20098 \u21205 \u22833 \u21407 \u27231 \u65307 \u39340 \u34892 \u21315 \u37324 \u38920 \u38450 \u20518 \u65292 \u36960 \u30149 \u24180 \u28145 \u19981 \u21487 \u37291 \u12290 ', '\u28779 '],\
+      [52, '\uc0\u20013 ', '\u23567 \u20982 ', '\u35980 \u21512 \u31070 \u38626 \u65294 \u24910 \u23519 \u20154 \u24515 ', '\u24418 \u24433 \u30456 \u20284 \u20841 \u27530 \u24515 \u65292 \u26354 \u30433 \u37266 \u20358 \u20551 \u20316 \u30495 \u65307 \u25937 \u24471 \u34802 \u20818 \u25104 \u34562 \u23376 \u65292 \u20063 \u30693 \u21516 \u39006 \u19981 \u21516 \u24515 \u12290 ', '\u26408 '],\
+      [53, '\uc0\u20013 ', '\u23567 \u21513 ', '\u22818 \u20806 \u25104 \u30495 \u65294 \u36960 \u20449 \u23559 \u33267 ', '\u30589 \u21029 \u23478 \u22290 \u27506 \u26376 \u22810 \u65292 \u19981 \u30693 \u23478 \u20839 \u33509 \u22914 \u20309 \u65307 \u26152 \u23477 \u19968 \u22818 \u30495 \u31471 \u30340 \u65292 \u20170 \u26085 \u20154 \u20659 \u20449 \u19981 \u35355 \u12290 ', '\u27700 '],\
+ [54, '\uc0\u20013 ', '\u23567 \u20982 ', '\u32233 \u34892 \u39178 \u24515 \u65294 \u20813 \u21463 \u24773 \u20663 ', '\u29359 \u33879 \u20663 \u24773 \u20154 \u26356 \u20663 \u65292 \u19981 \u38920 \u25237 \u34389 \u19981 \u30456 \u37327 \u65307 \u35531 \u21531 \u20241 \u35469 \u21069 \u31243 \u24613 \u65292 \u20219 \u20320 \u39080 \u39640 \u20219 \u20320 \u29378 \u12290 ', '\u28779 '],\
+      [55, '\uc0\u20013 ', '\u23567 \u20982 ', '\u33707 \u20449 \u29980 \u35328 \u65294 \u23432 \u25305 \u28858 \u23433 ', '\u32773 \u20063 \u20043 \u20046 \u21161 \u35486 \u35422 \u65292 \u20154 \u38291 \u32654 \u20107 \u20241 \u30456 \u36039 \u65307 \u21476 \u20358 \u22904 \u35408 \u22810 \u29980 \u35486 \u65292 \u35504 \u30693 \u34395 \u35463 \u23526 \u20986 \u22855 \u12290 ', '\u27700 '],\
+      [56, '\uc0\u20013 ', '\u23567 \u21513 ', '\u31309 \u23569 \u25104 \u22810 \u65294 \u21220 \u21214 \u33288 \u26989 ', '\u32771 \u25628 \u21069 \u26178 \u21476 \u33287 \u20170 \u65292 \u33288 \u27665 \u21109 \u26989 \u22312 \u21214 \u24515 \u65307 \u33707 \u23244 \u24494 \u23521 \u38920 \u21220 \u21147 \u65292 \u31309 \u23569 \u25104 \u22810 \u33258 \u21476 \u20113 \u12290 ', '\u22303 '],\
+      [57, '\uc0\u19978 ', '\u22823 \u21513 ', '\u33213 \u27683 \u38596 \u22767 \u65294 \u37034 \u39764 \u25329 \u20239 ', '\u25504 \u22320 \u25910 \u24339 \u33213 \u27683 \u38596 \u65292 \u34915 \u20896 \u33067 \u32631 \u24535 \u29494 \u34909 \u65307 \u23567 \u39740 \u37034 \u39764 \u30342 \u25329 \u20239 \u65292 \u27492 \u26178 \u35504 \u25954 \u33287 \u29229 \u21151 \u12290 ', '\u37329 '],\
+      [58, '\uc0\u20013 ', '\u23567 \u20982 ', '\u33256 \u27231 \u19977 \u24605 \u65294 \u25106 \u36010 \u23432 \u32681 ', '\u33256 \u27231 \u20134 \u35201 \u32048 \u24605 \u37327 \u65292 \u22916 \u20316 \u22916 \u28858 \u27424 \u20027 \u24373 \u65307 \u35211 \u21033 \u33258 \u28982 \u28961 \u35336 \u32681 \u65292 \u36010 \u24515 \u19981 \u36947 \u33021 \u20037 \u38263 \u12290 ', '\u37329 '],\
+      [59, '\uc0\u19978 ', '\u20013 \u21513 ', '\u21517 \u21033 \u38617 \u25104 \u65294 \u20462 \u34892 \u28858 \u26412 ', '\u21517 \u20063 \u25104 \u26178 \u21033 \u20063 \u25104 \u65292 \u21407 \u20358 \u25945 \u23376 \u22312 \u31406 \u32147 \u65307 \u33509 \u28982 \u19981 \u31309 \u20462 \u34892 \u36335 \u65292 \u32305 \u26377 \u21517 \u21033 \u20134 \u24656 \u20670 \u12290 ', '\u26408 '],\
+      [60, '\uc0\u19978 ', '\u22823 \u21513 ', '\u36066 \u36335 \u26228 \u26126 \u65294 \u37329 \u27036 \u33836 \u21476 ', '\u36066 \u36335 \u26228 \u26126 \u27492 \u26085 \u38283 \u65292 \u19977 \u21315 \u25165 \u23376 \u36212 \u20140 \u33274 \u65307 \u20154 \u36898 \u20136 \u36890 \u30693 \u22914 \u24847 \u65292 \u37329 \u27036 \u27161 \u21517 \u33836 \u21476 \u20659 \u12290 ', '\u28779 '],\
+      [61, '\uc0\u19978 ', '\u22823 \u21513 ', '\u20339 \u38899 \u36681 \u36939 \u65294 \u31716 \u24535 \u33288 \u23478 ', '\u20659 \u20358 \u20449 \u24687 \u26524 \u28961 \u24046 \u65292 \u36681 \u36939 \u26178 \u20358 \u33258 \u33288 \u23478 \u65307 \u31716 \u24535 \u38642 \u31243 \u38920 \u33879 \u21147 \u65292 \u20309 \u38920 \u20170 \u26085 \u21839 \u27054 \u33775 \u12290 ', '\u26408 '],\
+      [62, '\uc0\u19979 ', '\u20013 \u20982 ', '\u36960 \u22294 \u24466 \u21214 \u65294 \u24910 \u38450 \u30130 \u24970 ', '\u32862 \u36947 \u20182 \u37129 \u39080 \u26223 \u22909 \u65292 \u29229 \u21517 \u22890 \u21033 \u36894 \u33521 \u35946 \u65307 \u21482 \u38450 \u36335 \u36960 \u27874 \u28644 \u24613 \u65292 \u39340 \u20518 \u20154 \u30130 \u26505 \u33258 \u21214 \u12290 ', '\u27700 '],\
+ [63, '\uc0\u20013 ', '\u23567 \u21513 ', '\u33510 \u23416 \u31934 \u34388 \u65294 \u21151 \u25104 \u20136 \u21033 ', '\u21566 \u20154 \u23416 \u26989 \u26356 \u31934 \u34388 \u65292 \u33510 \u23416 \u21214 \u24515 \u24471 \u33258 \u28982 \u65307 \u19968 \u36011 \u27714 \u20358 \u38656 \u33879 \u21147 \u65292 \u21151 \u25104 \u20136 \u21033 \u33836 \u24180 \u20659 \u12290 ', '\u26408 '],\
+      [64, '\uc0\u19978 ', '\u22823 \u21513 ', '\u21021 \u24515 \u24471 \u22577 \u65294 \u26085 \u22686 \u27054 \u20809 ', '\u25308 \u21463 \u30343 \u24681 \u26085 \u22686 \u27054 \u65292 \u24478 \u20170 \u22825 \u19979 \u22987 \u30693 \u32862 \u65307 \u22240 \u20309 \u24471 \u27492 \u28961 \u30086 \u20241 \u65292 \u21482 \u28858 \u30070 \u24180 \u19968 \u26412 \u24515 \u12290 ', '\u28779 '],\
+      [65, '\uc0\u19979 ', '\u20013 \u20982 ', '\u25918 \u19979 \u22519 \u36855 \u65294 \u20462 \u24515 \u33258 \u24735 ', '\u28165 \u38290 \u35199 \u22825 \u36335 \u24050 \u22810 \u65292 \u19990 \u20154 \u20241 \u35201 \u24565 \u24396 \u38464 \u65307 \u24904 \u33322 \u32305 \u26377 \u38627 \u30456 \u24341 \u65292 \u20309 \u24517 \u33510 \u33510 \u21839 \u22914 \u20309 \u12290 ', '\u37329 '],\
+ [66, '\uc0\u19978 ', '\u22823 \u21513 ', '\u30495 \u37329 \u27511 \u28779 \u65294 \u27491 \u36947 \u38738 \u22825 ', '\u30495 \u37329 \u19981 \u24597 \u28779 \u20358 \u37723 \u65292 \u24615 \u22533 \u20309 \u25084 \u23567 \u20154 \u35328 \u65307 \u21482 \u31649 \u31177 \u24515 \u34892 \u27491 \u36947 \u65292 \u33289 \u38957 \u19977 \u23610 \u26377 \u38738 \u22825 \u12290 ', '\u37329 '],\
+ [67, '\uc0\u19978 ', '\u22823 \u21513 ', '\u24101 \u26071 \u39640 \u33289 \u65294 \u29237 \u31103 \u21152 \u22686 ', '\u24101 \u24220 \u23559 \u26071 \u26085 \u26376 \u39640 \u65292 \u25490 \u20853 \u25850 \u38499 \u36894 \u33521 \u35946 \u65307 \u33836 \u37324 \u34892 \u20196 \u30342 \u25329 \u20239 \u65292 \u20309 \u24833 \u22781 \u31103 \u19981 \u21152 \u22686 \u12290 ', '\u28779 '],\
+ [68, '\uc0\u19979 ', '\u22823 \u20982 ', '\u33457 \u27544 \u26376 \u32570 \u65294 \u38450 \u39519 \u39080 \u38632 ', '\u22825 \u26263 \u38642 \u36974 \u26376 \u27491 \u20013 \u65292 \u22909 \u33457 \u30070 \u26223 \u36935 \u29378 \u39080 \u65307 \u33509 \u28982 \u24453 \u24471 \u39080 \u38642 \u28136 \u65292 \u26376 \u32570 \u33457 \u27544 \u32317 \u26159 \u31354 \u12290 ', '\u26408 '],\
+      [69, '\uc0\u20013 ', '\u23567 \u20982 ', '\u30495 \u20551 \u38627 \u20998 \u65294 \u38748 \u35264 \u20854 \u35722 ', '\u30495 \u20284 \u20551 \u26178 \u20551 \u20284 \u30495 \u65292 \u24324 \u20551 \u25104 \u30495 \u37027 \u26313 \u22240 \u65307 \u19990 \u20154 \u38627 \u35672 \u30495 \u21644 \u20551 \u65292 \u30495 \u20551 \u22914 \u20309 \u20841 \u19981 \u20998 \u12290 ', '\u27700 '],\
+      [70, '\uc0\u19978 ', '\u20013 \u21513 ', '\u28507 \u20462 \u24453 \u31680 \u65294 \u19968 \u40180 \u39514 \u20154 ', '\u24418 \u24433 \u39108 \u34153 \u20837 \u23665 \u26519 \u65292 \u22256 \u33510 \u22914 \u20170 \u26410 \u20986 \u36523 \u65307 \u36898 \u24471 \u28165 \u26126 \u20339 \u31680 \u33267 \u65292 \u19981 \u36229 \u32676 \u34389 \u20063 \u36229 \u32676 \u12290 ', '\u26408 '],\
+      [71, '\uc0\u19978 ', '\u22823 \u21513 ', '\u40845 \u21535 \u34382 \u22063 \u65294 \u39080 \u38642 \u38555 \u26371 ', '\u40845 \u21535 \u28330 \u22806 \u27700 \u33258 \u29976 \u65292 \u34382 \u31505 \u23831 \u20013 \u21435 \u24489 \u36996 \u65307 \u22659 \u20625 \u39080 \u38642 \u33021 \u38555 \u26371 \u65292 \u22320 \u38728 \u28526 \u38556 \u20841 \u30456 \u21443 \u12290 ', '\u27700 '],\
+ [72, '\uc0\u19978 ', '\u22823 \u21513 ', '\u20025 \u40179 \u26397 \u38525 \u65294 \u20462 \u31119 \u21855 \u31077 ', '\u20025 \u40179 \u39131 \u33310 \u21435 \u28526 \u38525 \u65292 \u22823 \u23637 \u32724 \u27611 \u24425 \u33394 \u39321 \u65307 \u20358 \u20736 \u20559 \u21521 \u20161 \u32773 \u23429 \u65292 \u20462 \u31119 \u33258 \u28982 \u21855 \u31118 \u31077 \u12290 ', '\u28779 '],\
+      [73, '\uc0\u19978 ', '\u22823 \u21513 ', '\u20006 \u33922 \u22855 \u33457 \u65294 \u29563 \u29790 \u25563 \u37670 ', '\u27836 \u19978 \u38283 \u33457 \u36899 \u26446 \u26525 \u65292 \u26524 \u32080 \u20006 \u38957 \u20063 \u20986 \u22855 \u65307 \u33707 \u23559 \u29790 \u29289 \u20358 \u36629 \u35222 \u65292 \u21487 \u29563 \u21531 \u29579 \u25563 \u37670 \u34915 \u12290 ', '\u26408 '],\
+      [74, '\uc0\u19979 ', '\u20013 \u20982 ', '\u26223 \u32654 \u26178 \u23506 \u65294 \u26283 \u23452 \u25910 \u32218 ', '\u27743 \u24515 \u26126 \u26376 \u24433 \u28548 \u28165 \u65292 \u39080 \u21644 \u28010 \u38748 \u21487 \u24609 \u24773 \u65307 \u22812 \u20919 \u27743 \u23506 \u39770 \u19981 \u39180 \u65292 \u26143 \u26376 \u38617 \u36637 \u21367 \u37347 \u32184 \u12290 ', '\u27700 '],\
+ [75, '\uc0\u19978 ', '\u22823 \u21513 ', '\u32789 \u35712 \u20006 \u36914 \u65294 \u21033 \u20136 \u21517 \u25562 ', '\u32902 \u26989 \u27714 \u35584 \u21508 \u26377 \u26041 \u65292 \u26397 \u28858 \u30000 \u33293 \u26286 \u28858 \u30343 \u65307 \u30000 \u21487 \u32789 \u26178 \u26360 \u21487 \u35712 \u65292 \u33258 \u28982 \u21033 \u20136 \u26377 \u21517 \u25562 \u12290 ', '\u22303 '],\
+      [76, '\uc0\u20013 ', '\u23567 \u20982 ', '\u19990 \u24773 \u21453 \u35206 \u65294 \u24910 \u25799 \u30431 \u21451 ', '\u20154 \u24773 \u21453 \u35206 \u20284 \u27874 \u28644 \u65292 \u21247 \u35586 \u37329 \u34349 \u32080 \u32681 \u39640 \u65307 \u19978 \u21476 \u23432 \u26126 \u19981 \u37325 \u21033 \u65292 \u22218 \u31354 \u19981 \u35211 \u33290 \u25136 \u21451 \u12290 ', '\u27700 '],\
+      [77, '\uc0\u20013 ', '\u23567 \u21513 ', '\u26681 \u28145 \u32784 \u23506 \u65294 \u26149 \u20358 \u24489 \u34311 ', '\u22799 \u36062 \u32160 \u33655 \u23526 \u26611 \u33970 \u65292 \u31179 \u20358 \u26525 \u33865 \u20808 \u28966 \u26543 \u65307 \u26178 \u20154 \u33707 \u36947 \u26681 \u33922 \u28154 \u65292 \u30452 \u24453 \u26149 \u20358 \u20063 \u24460 \u34311 \u12290 ', '\u26408 '],\
+      [78, '\uc0\u19979 ', '\u22823 \u20982 ', '\u23665 \u39640 \u27700 \u38459 \u65294 \u36914 \u36864 \u32173 \u33393 ', '\u23563 \u26149 \u23376 \u24351 \u36942 \u27743 \u23665 \u65292 \u36914 \u36864 \u19981 \u24471 \u21322 \u36947 \u38627 \u65307 \u23792 \u39640 \u28023 \u38346 \u23822 \u23943 \u38459 \u65292 \u26395 \u26039 \u27743 \u27827 \u26410 \u24471 \u36996 \u12290 ', '\u22303 '],\
+      [79, '\uc0\u19978 ', '\u22823 \u21513 ', '\u24544 \u33391 \u25484 \u21360 \u65294 \u31119 \u34093 \u23376 \u23403 ', '\u33268 \u36523 \u20107 \u20027 \u20197 \u24544 \u33391 \u65292 \u25215 \u24681 \u22857 \u31777 \u25484 \u23553 \u30086 \u65307 \u21235 \u25104 \u24118 \u20472 \u27512 \u30000 \u26085 \u65292 \u31119 \u38598 \u20818 \u23403 \u22869 \u19990 \u26124 \u12290 ', '\u22303 '],\
+ [80, '\uc0\u19979 ', '\u20013 \u20982 ', '\u28879 \u38642 \u39080 \u38684 \u65294 \u24525 \u32784 \u21069 \u34892 ', '\u28879 \u38642 \u36974 \u33995 \u24433 \u28961 \u20809 \u65292 \u22812 \u20276 \u34892 \u20154 \u24515 \u33258 \u24537 \u65307 \u24453 \u24471 \u38642 \u38283 \u39080 \u26223 \u22909 \u65292 \u31243 \u36884 \u33393 \u38570 \u21448 \u39080 \u38684 \u12290 ', '\u27700 '],\
+      [81, '\uc0\u19978 ', '\u22823 \u21513 ', '\u30693 \u24049 \u36020 \u20154 \u65294 \u26126 \u26376 \u29031 \u33274 ', '\u37202 \u36898 \u30693 \u24049 \u21315 \u26479 \u23569 \u65292 \u35441 \u19981 \u25237 \u27231 \u21322 \u21477 \u22810 \u65307 \u20598 \u36935 \u36020 \u20154 \u30456 \u26371 \u25944 \u65292 \u31383 \u38283 \u26126 \u26376 \u29031 \u26360 \u33274 \u12290 ', '\u27700 '],\
+      [82, '\uc0\u19979 ', '\u22823 \u20982 ', '\u26178 \u36939 \u26410 \u36890 \u65294 \u38748 \u23432 \u36991 \u27523 ', '\u24515 \u20013 \u26085 \u24489 \u33258 \u24605 \u37327 \u65292 \u26178 \u36939 \u26410 \u36890 \u24590 \u20027 \u24373 \u65307 \u36914 \u36864 \u38627 \u28858 \u28961 \u23450 \u34389 \u65292 \u24656 \u38450 \u24739 \u31117 \u33287 \u28797 \u27523 \u12290 ', '\u22303 '],\
+      [83, '\uc0\u19979 ', '\u22823 \u20982 ', '\u36870 \u28010 \u25171 \u38957 \u65294 \u19979 \u24070 \u20445 \u31337 ', '\u25499 \u24070 \u38918 \u27700 \u19978 \u25562 \u24030 \u65292 \u21322 \u36884 \u38935 \u32784 \u28010 \u25171 \u38957 \u65307 \u23526 \u21147 \u25744 \u25345 \u38627 \u23544 \u36914 \u65292 \u21123 \u27123 \u19979 \u24070 \u33311 \u38627 \u36208 \u12290 ', '\u27700 '],\
+      [84, '\uc0\u19978 ', '\u20013 \u21513 ', '\u35686 \u35258 \u38450 \u23567 \u65294 \u33836 \u20107 \u20136 \u36890 ', '\u21496 \u26216 \u23432 \u22812 \u29356 \u33287 \u38622 \u65292 \u38450 \u31684 \u23567 \u20154 \u21536 \u33287 \u21884 \u65307 \u26082 \u26377 \u38728 \u38899 \u20358 \u30456 \u22577 \u65292 \u33836 \u20107 \u20136 \u36890 \u20219 \u20320 \u28858 \u12290 ', '\u37329 '],\
+      [85, '\uc0\u20013 ', '\u23567 \u20982 ', '\u25799 \u20154 \u32780 \u35486 \u65294 \u21247 \u36027 \u33510 \u24515 ', '\u19971 \u32067 \u25582 \u25805 \u38911 \u21486 \u22137 \u65292 \u37679 \u21521 \u24858 \u22827 \u35183 \u37145 \u33108 \u65307 \u29748 \u38899 \u21407 \u19981 \u20837 \u29275 \u32819 \u65292 \u35088 \u34915 \u35912 \u23565 \u32160 \u34915 \u37070 \u12290 ', '\u37329 '],\
+      [86, '\uc0\u20013 ', '\u23567 \u20982 ', '\u30707 \u30000 \u30059 \u39173 \u65294 \u20999 \u24524 \u34395 \u21151 ', '\u30707 \u30000 \u28858 \u26989 \u21916 \u38750 \u24120 \u65292 \u30059 \u39173 \u23559 \u20358 \u26410 \u35211 \u39321 \u65307 \u24590 \u26313 \u30000 \u32789 \u32792 \u19981 \u24471 \u65292 \u37027 \u30693 \u39173 \u39135 \u19981 \u20805 \u33144 \u12290 ', '\u22303 '],\
+      [87, '\uc0\u19978 ', '\u22823 \u21513 ', '\u40607 \u29694 \u27827 \u28165 \u65294 \u39080 \u35519 \u38632 \u38918 ', '\u40607 \u29694 \u27827 \u28165 \u20986 \u32854 \u36066 \u65292 \u21531 \u29579 \u26377 \u36947 \u27138 \u22575 \u22825 \u65307 \u22283 \u27888 \u27665 \u23433 \u21576 \u29790 \u27683 \u65292 \u39080 \u35519 \u38632 \u38918 \u24950 \u22826 \u24179 \u12290 ', '\u26408 '],\
+      [88, '\uc0\u19979 ', '\u20013 \u20982 ', '\u27193 \u22823 \u25307 \u39080 \u65294 \u24910 \u38450 \u35730 \u35328 ', '\u29151 \u35584 \u21517 \u21033 \u26997 \u39080 \u20809 \u65292 \u24466 \u34987 \u23567 \u20154 \u36947 \u30701 \u38263 \u65307 \u33292 \u21133 \u21767 \u27085 \u35328 \u19981 \u26159 \u65292 \u26263 \u29138 \u37504 \u29165 \u33258 \u24754 \u20630 \u12290 ', '\u28779 '],\
+      [89, '\uc0\u20013 ', '\u23567 \u21513 ', '\u34892 \u24503 \u20844 \u24179 \u65294 \u25448 \u36001 \u32858 \u31119 ', '\u20818 \u23403 \u31119 \u28580 \u26263 \u20013 \u36855 \u65292 \u23665 \u33674 \u32227 \u20221 \u24656 \u30456 \u34407 \u65307 \u33509 \u34892 \u22823 \u24503 \u20844 \u24179 \u20107 \u65292 \u19981 \u24796 \u22218 \u37329 \u22987 \u21487 \u28858 \u12290 ', '\u22303 '],\
+      [90, '\uc0\u19978 ', '\u22823 \u21513 ', '\u22825 \u36060 \u31119 \u31103 \u65294 \u39770 \u40845 \u35722 \u21270 ', '\u22971 \u36001 \u23376 \u31103 \u20986 \u20046 \u22825 \u65292 \u38356 \u23478 \u21644 \u38918 \u26159 \u21069 \u32227 \u65307 \u26481 \u21531 \u19981 \u26352 \u39770 \u40845 \u21270 \u65292 \u33258 \u28982 \u29916 \u29918 \u31119 \u32191 \u32191 \u12290 ', '\u27700 '], [91, '\u20013 ', '\u23567 \u20982 ', '\u25106 \u36010 \u30693 \u36275 \u65294 \u24471 \u22833 \u38568 \u32227 ', '\u24471 \u22833 \u29983 \u25104 \u24590 \u22856 \u20309 \u65292 \u19988 \u23559 \u36010 \u23383 \u26089 \u25910 \u31185 \u65307 \u23500 \u36020 \u36861 \u27714 \u27714 \u19981 \u24471 \u65292 \u32305 \u28982 \u27714 \u24471 \u20063 \u28961 \u22810 \u12290 ', '\u37329 '],\
+      [92, '\uc0\u20013 ', '\u23567 \u21513 ', '\u31177 \u20844 \u34389 \u20107 \u65294 \u31119 \u33258 \u22825 \u20358 ', '\u20154 \u29983 \u20309 \u22312 \u36894 \u33521 \u35946 \u65292 \u22825 \u29702 \u20154 \u24773 \u21482 \u35201 \u20844 \u65307 \u22825 \u30524 \u24674 \u24674 \u30095 \u19981 \u28431 \u65292 \u23450 \u28982 \u20316 \u31119 \u31119 \u20358 \u32305 \u12290 ', '\u28779 '],\
+      [93, '\uc0\u19978 ', '\u22823 \u21513 ', '\u20809 \u26126 \u27491 \u22823 \u65294 \u22823 \u33288 \u22823 \u38534 ', '\u20809 \u26126 \u27491 \u22823 \u33836 \u20107 \u36890 \u65292 \u36930 \u25079 \u22914 \u24847 \u22823 \u33288 \u38534 \u65307 \u31119 \u31103 \u32191 \u38263 \u22810 \u21916 \u33394 \u65292 \u27054 \u33775 \u23500 \u36020 \u27138 \u28961 \u31406 \u12290 ', '\u28779 '],\
+      [94, '\uc0\u19979 ', '\u22823 \u20982 ', '\u38512 \u38525 \u20498 \u32622 \u65294 \u24466 \u21214 \u22868 \u27874 ', '\u38622 \u20844 \u38281 \u21475 \u38622 \u27597 \u21884 \u65292 \u32043 \u34957 \u25563 \u33067 \u32032 \u34957 \u27512 \u65307 \u21517 \u21033 \u20498 \u39003 \u24515 \u24847 \u24613 \u65292 \u31354 \u36938 \u21335 \u21271 \u36942 \u26481 \u35199 \u12290 ', '\u37329 '], [95, '\u19979 ', '\u22823 \u20982 ', '\u30427 \u20986 \u31354 \u27512 \u65294 \u22196 \u23432 \u36039 \u26412 ', '\u39391 \u39340 \u39640 \u36554 \u20986 \u36960 \u36884 \u65292 \u20170 \u26397 \u36196 \u33139 \u36820 \u22238 \u24300 \u65307 \u33707 \u38750 \u19981 \u31532 \u20154 \u36996 \u20117 \u65292 \u20134 \u20284 \u32147 \u29151 \u20047 \u26412 \u27512 \u12290 ', '\u37329 '],\
+      [96, '\uc0\u20013 ', '\u23567 \u21513 ', '\u28120 \u27801 \u35211 \u37329 \u65294 \u23432 \u27491 \u28961 \u25084 ', '\u23665 \u27700 \u30456 \u36898 \u28120 \u27801 \u37329 \u65292 \u24615 \u22533 \u20309 \u35492 \u23567 \u20154 \u35328 \u65307 \u21482 \u31649 \u31177 \u24515 \u34892 \u27491 \u36947 \u65292 \u33289 \u38957 \u19977 \u23610 \u26377 \u31070 \u21069 \u12290 ', '\u37329 ']\
+    ];\
+\
+    /* =========================================================================\
+       \uc0\u20108 \u12289 Web Audio API \u38899 \u25928 \u33287 \u21644 \u39080 \u20013 \u24335 \u20116 \u32882 \u38899 \u38542  BGM \u24341 \u25806 \
+       ========================================================================= */\
+    class TempleAudio \{\
+      constructor() \{\
+        this.ctx = null;\
+        this.sfxOn = true;\
+        this.bgmOn = false;\
+        this.bgmTimer = null;\
+        this.step = 0;\
+      \}\
+      init() \{\
+        if (!this.ctx) \{\
+          const AC = window.AudioContext || window.webkitAudioContext;\
+          if (AC) this.ctx = new AC();\
+        \}\
+        if (this.ctx && this.ctx.state === 'suspended') \{\
+          this.ctx.resume();\
+        \}\
+      \}\
+      playRattle() \{\
+        if (!this.sfxOn) return;\
+        this.init();\
+        if (!this.ctx) return;\
+        const now = this.ctx.currentTime;\
+        for (let i = 0; i < 6; i++) \{\
+          const t = now + i * 0.045 + Math.random() * 0.015;\
+          const osc = this.ctx.createOscillator();\
+          const gain = this.ctx.createGain();\
+          osc.type = 'triangle';\
+          osc.frequency.setValueAtTime(650 + Math.random() * 600, t);\
+          osc.frequency.exponentialRampToValueAtTime(220, t + 0.04);\
+          gain.gain.setValueAtTime(0.14, t);\
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);\
+          osc.connect(gain);\
+          gain.connect(this.ctx.destination);\
+          osc.start(t);\
+          osc.stop(t + 0.05);\
+        \}\
+      \}\
+      playStickPop() \{\
+        if (!this.sfxOn) return;\
+        this.init();\
+        if (!this.ctx) return;\
+        const now = this.ctx.currentTime;\
+        const notes = [523.25, 659.25, 783.99, 1046.5];\
+        notes.forEach((freq, idx) => \{\
+          const t = now + idx * 0.08;\
+          const osc = this.ctx.createOscillator();\
+          const gain = this.ctx.createGain();\
+          osc.type = 'sine';\
+          osc.frequency.setValueAtTime(freq, t);\
+          gain.gain.setValueAtTime(0.16, t);\
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);\
+          osc.connect(gain);\
+          gain.connect(this.ctx.destination);\
+          osc.start(t);\
+          osc.stop(t + 0.46);\
+        \});\
+      \}\
+      playPinwheel() \{\
+        if (!this.sfxOn) return;\
+        this.init();\
+        if (!this.ctx) return;\
+        const now = this.ctx.currentTime;\
+        const osc = this.ctx.createOscillator();\
+        const gain = this.ctx.createGain();\
+        osc.type = 'sine';\
+        osc.frequency.setValueAtTime(880, now);\
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.16);\
+        gain.gain.setValueAtTime(0.1, now);\
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);\
+        osc.connect(gain);\
+        gain.connect(this.ctx.destination);\
+        osc.start(now);\
+        osc.stop(now + 0.23);\
+      \}\
+      toggleBgm() \{\
+        this.init();\
+        this.bgmOn = !this.bgmOn;\
+        if (this.bgmOn) \{\
+          const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];\
+          const melody =;\
+          this.bgmTimer = setInterval(() => \{\
+            if (!this.ctx || !this.bgmOn) return;\
+            const now = this.ctx.currentTime;\
+            const freq = scale[melody[this.step % melody.length]];\
+            this.step++;\
+            const osc = this.ctx.createOscillator();\
+            const gain = this.ctx.createGain();\
+            osc.type = 'sine';\
+            osc.frequency.setValueAtTime(freq, now);\
+            gain.gain.setValueAtTime(0.045, now);\
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);\
+            osc.connect(gain);\
+            gain.connect(this.ctx.destination);\
+            osc.start(now);\
+            osc.stop(now + 0.55);\
+          \}, 480);\
+        \} else \{\
+          clearInterval(this.bgmTimer);\
+          this.bgmTimer = null;\
+        \}\
+        return this.bgmOn;\
+      \}\
+    \}\
+    const audio = new TempleAudio();\
+\
+    /* =========================================================================\
+       \uc0\u19977 \u12289 Three.js \u26085 \u26412 \u21205 \u28459 \u39080  3D \u22580 \u26223 \u65288 Q \u29256 \u36554 \u20844  + \u38617 \u25163 \u31844 \u31570  + \u39080 \u36554  + \u39321 \u29200 \u65289 \
+       ========================================================================= */\
+    const container = document.getElementById('three-container');\
+    const scene = new THREE.Scene();\
+    scene.fog = new THREE.FogExp2(0x281213, 0.048);\
+\
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);\
+    camera.position.set(0, 1.35, 7.6);\
+    camera.lookAt(0, 0.65, 0);\
+\
+    const renderer = new THREE.WebGLRenderer(\{ antialias: true, alpha: true \});\
+    renderer.setSize(window.innerWidth, window.innerHeight);\
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));\
+    renderer.shadowMap.enabled = true;\
+    container.appendChild(renderer.domElement);\
+\
+    // \uc0\u21205 \u28459 \u36093 \u29840 \u29662 \u33394 \u38542 \u36028 \u22294  (Cel-Shading Gradient Map)\
+    function createToonGradient() \{\
+      const data = new Uint8Array([90, 155, 225, 255]);\
+      const tex = new THREE.DataTexture(data, 4, 1, THREE.LuminanceFormat);\
+      tex.minFilter = THREE.NearestFilter;\
+      tex.magFilter = THREE.NearestFilter;\
+      tex.needsUpdate = true;\
+      return tex;\
+    \}\
+    const toonGrad = createToonGradient();\
+    const toonMat = (color, emissive = 0x000000) =>\
+      new THREE.MeshToonMaterial(\{ color, emissive, gradientMap: toonGrad \});\
+\
+    // \uc0\u36628 \u21161 \u20989 \u25976 \u65306 \u21152 \u19978 \u21205 \u28459 \u40657 \u33394 \u25551 \u37002 \u22806 \u26694 \
+    function addAnimeOutline(mesh, scale = 1.055) \{\
+      const outlineMat = new THREE.MeshBasicMaterial(\{ color: 0x1a0909, side: THREE.BackSide \});\
+      const outline = new THREE.Mesh(mesh.geometry, outlineMat);\
+      outline.scale.setScalar(scale);\
+      mesh.add(outline);\
+      return mesh;\
+    \}\
+\
+    // \uc0\u29128 \u20809 \u37197 \u32622 \
+    const ambientLight = new THREE.AmbientLight(0xffe6c7, 0.78);\
+    scene.add(ambientLight);\
+\
+    const mainLight = new THREE.DirectionalLight(0xffedd2, 1.05);\
+    mainLight.position.set(3, 6, 5);\
+    scene.add(mainLight);\
+\
+    const rimLight = new THREE.PointLight(0xff9c38, 1.35, 16);\
+    rimLight.position.set(-3.2, 3.2, -2);\
+    scene.add(rimLight);\
+\
+    const warmGlow = new THREE.PointLight(0xff5238, 1.1, 14);\
+    warmGlow.position.set(3.2, 2.2, 2);\
+    scene.add(warmGlow);\
+\
+    // ---- 1. \uc0\u31070 \u22727 \u26408 \u26700  ----\
+    const altarGroup = new THREE.Group();\
+    scene.add(altarGroup);\
+\
+    const tableTop = addAnimeOutline(\
+      new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.35, 3.8), toonMat(0x7d4c34)),\
+      1.01\
+    );\
+    tableTop.position.set(0, -1.25, 0);\
+    altarGroup.add(tableTop);\
+\
+    const tableCloth = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.4, 3.6), toonMat(0x9e1c1c));\
+    tableCloth.position.set(0, -2.1, -0.05);\
+    altarGroup.add(tableCloth);\
+\
+    // \uc0\u39321 \u29200 \u33287 \u32005 \u29165 \u65288 \u24038 \u21491 \u23565 \u31281 \u65289 \
+    const smokeParticles = [];\
+    function createIncenseSet(xPos) \{\
+      const grp = new THREE.Group();\
+      grp.position.set(xPos, -1.07, 0.4);\
+\
+      const burner = addAnimeOutline(\
+        new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 0.36, 16), toonMat(0xd4a443)),\
+        1.05\
+      );\
+      burner.position.y = 0.18;\
+      grp.add(burner);\
+\
+      [-0.12, 0, 0.12].forEach((offset, idx) => \{\
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.65, 8), toonMat(0xb5864c));\
+        stick.position.set(offset, 0.56, 0);\
+        stick.rotation.z = (idx - 1) * 0.12;\
+        grp.add(stick);\
+\
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), new THREE.MeshBasicMaterial(\{ color: 0xff6229 \}));\
+        tip.position.set(offset * 1.35, 0.88, 0);\
+        grp.add(tip);\
+      \});\
+\
+      const candleX = xPos > 0 ? -0.62 : 0.62;\
+      const candle = addAnimeOutline(\
+        new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.09, 0.52, 12), toonMat(0xd92929)),\
+        1.06\
+      );\
+      candle.position.set(candleX, 0.26, 0.55);\
+      grp.add(candle);\
+\
+      const flame = new THREE.Mesh(\
+        new THREE.ConeGeometry(0.06, 0.17, 10),\
+        new THREE.MeshBasicMaterial(\{ color: 0xffe478 \})\
+      );\
+      flame.position.set(candleX, 0.61, 0.55);\
+      flame.userData.isFlame = true;\
+      grp.add(flame);\
+\
+      for (let i = 0; i < 6; i++) \{\
+        const sp = new THREE.Mesh(\
+          new THREE.SphereGeometry(0.08 + Math.random() * 0.06, 8, 8),\
+          new THREE.MeshBasicMaterial(\{ color: 0xfff3de, transparent: true, opacity: 0.25 \})\
+        );\
+        sp.position.set(xPos + (Math.random() - 0.5) * 0.2, -0.1 + i * 0.35, 0.4);\
+        sp.userData = \{ baseX: xPos, speed: 0.008 + Math.random() * 0.006, phase: Math.random() * Math.PI * 2 \};\
+        scene.add(sp);\
+        smokeParticles.push(sp);\
+      \}\
+\
+      altarGroup.add(grp);\
+    \}\
+    createIncenseSet(-2.35);\
+    createIncenseSet(2.35);\
+\
+    // ---- 2. \uc0\u20841 \u24231 \u21487 \u40670 \u25802 \u26059 \u36681 \u30340  3D \u36554 \u20844 \u40643 \u37329 \u39080 \u36554  ----\
+    const pinwheels = [];\
+    function createPinwheel(xPos) \{\
+      const stand = new THREE.Group();\
+      stand.position.set(xPos, -1.07, -0.8);\
+\
+      const pole = addAnimeOutline(\
+        new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.35, 10), toonMat(0xc9922c)),\
+        1.08\
+      );\
+      pole.position.y = 1.17;\
+      stand.add(pole);\
+\
+      const wheel = new THREE.Group();\
+      wheel.position.set(0, 2.25, 0.12);\
+      wheel.userData = \{ spinSpeed: 0.035, clickable: 'pinwheel' \};\
+\
+      const hub = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16), toonMat(0xd92626)), 1.08);\
+      hub.rotation.x = Math.PI / 2;\
+      wheel.add(hub);\
+\
+      const bladeColors = [0xffcf4d, 0xf24b3d, 0xffd966, 0xe83b3b];\
+      for (let i = 0; i < 4; i++) \{\
+        const bladeGrp = new THREE.Group();\
+        bladeGrp.rotation.z = (i * Math.PI) / 2;\
+        const blade = addAnimeOutline(\
+          new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.04), toonMat(bladeColors[i])),\
+          1.06\
+        );\
+        blade.position.set(0.08, 0.34, 0);\
+        blade.rotation.y = 0.25;\
+        blade.userData.clickable = 'pinwheel';\
+        bladeGrp.add(blade);\
+        wheel.add(bladeGrp);\
+      \}\
+      stand.add(wheel);\
+      altarGroup.add(stand);\
+      pinwheels.push(wheel);\
+    \}\
+    createPinwheel(-2.45);\
+    createPinwheel(2.45);\
+\
+    // ---- 3. 3D \uc0\u26085 \u26412 \u21205 \u28459  Q \u29256 \u36554 \u20844 \u22823 \u20803 \u24101 \u27169 \u22411  ----\
+    const cheKungGroup = new THREE.Group();\
+    cheKungGroup.position.set(0, 1.48, -1.55);\
+    scene.add(cheKungGroup);\
+\
+    const bodyMesh = addAnimeOutline(\
+      new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.78, 1.15, 20), toonMat(0xc92222)),\
+      1.05\
+    );\
+    bodyMesh.position.y = -0.35;\
+    bodyMesh.userData.clickable = 'chekung';\
+    cheKungGroup.add(bodyMesh);\
+\
+    const chestArmor = addAnimeOutline(\
+      new THREE.Mesh(new THREE.CylinderGeometry(0.59, 0.62, 0.45, 20), toonMat(0xf5c957)),\
+      1.04\
+    );\
+    chestArmor.position.y = -0.15;\
+    cheKungGroup.add(chestArmor);\
+\
+    const shoulderL = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), toonMat(0xf5c957)), 1.06);\
+    shoulderL.position.set(-0.64, 0.02, 0);\
+    cheKungGroup.add(shoulderL);\
+\
+    const shoulderR = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), toonMat(0xf5c957)), 1.06);\
+    shoulderR.position.set(0.64, 0.02, 0);\
+    cheKungGroup.add(shoulderR);\
+\
+    const headGroup = new THREE.Group();\
+    headGroup.position.set(0, 0.72, 0);\
+    cheKungGroup.add(headGroup);\
+\
+    const headMesh = addAnimeOutline(\
+      new THREE.Mesh(new THREE.SphereGeometry(0.76, 24, 24), toonMat(0xffdfc4)),\
+      1.045\
+    );\
+    headMesh.userData.clickable = 'chekung';\
+    headGroup.add(headMesh);\
+\
+    const eyeGroupL = new THREE.Group();\
+    const eyeGroupR = new THREE.Group();\
+    function buildAnimeEye(grp, x) \{\
+      grp.position.set(x, 0.02, 0.69);\
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 14), new THREE.MeshBasicMaterial(\{ color: 0x241111 \}));\
+      iris.scale.set(0.95, 1.15, 0.45);\
+      grp.add(iris);\
+\
+      const shine = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), new THREE.MeshBasicMaterial(\{ color: 0xffffff \}));\
+      shine.position.set(-0.04, 0.05, 0.06);\
+      grp.add(shine);\
+\
+      const shine2 = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), new THREE.MeshBasicMaterial(\{ color: 0xffe89e \}));\
+      shine2.position.set(0.04, -0.04, 0.06);\
+      grp.add(shine2);\
+      headGroup.add(grp);\
+    \}\
+    buildAnimeEye(eyeGroupL, -0.26);\
+    buildAnimeEye(eyeGroupR, 0.26);\
+\
+    // \uc0\u21487 \u24859 \u33521 \u27683 \u30473 \u27611 \
+   .forEach((dir) => \{\
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.06), new THREE.MeshBasicMaterial(\{ color: 0x2b1412 \}));\
+      brow.position.set(dir * 0.26, 0.23, 0.7);\
+      brow.rotation.z = dir * -0.16;\
+      headGroup.add(brow);\
+    \});\
+\
+    // \uc0\u31881 \u32005 \u21205 \u28459 \u33134 \u32005 \
+    [-0.44, 0.44].forEach((x) => \{\
+      const blush = new THREE.Mesh(\
+        new THREE.SphereGeometry(0.11, 12, 12),\
+        new THREE.MeshBasicMaterial(\{ color: 0xff8c94, transparent: true, opacity: 0.65 \})\
+      );\
+      blush.scale.set(1.2, 0.65, 0.3);\
+      blush.position.set(x, -0.12, 0.64);\
+      headGroup.add(blush);\
+    \});\
+\
+    // \uc0\u21487 \u24859 \u23567 \u39693 \u39706 \u65288 \u20803 \u24101 \u35937 \u24501 \u65289 \
+    const beard = addAnimeOutline(\
+      new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.34, 12), toonMat(0x2a1816)),\
+      1.08\
+    );\
+    beard.rotation.x = Math.PI;\
+    beard.position.set(0, -0.34, 0.67);\
+    headGroup.add(beard);\
+\
+    // \uc0\u40643 \u37329 \u23559 \u36557 \u38957 \u30420  + \u32005 \u32403 \u32718 \u27611 \
+    const helmetBase = addAnimeOutline(\
+      new THREE.Mesh(new THREE.SphereGeometry(0.81, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), toonMat(0xf5c445)),\
+      1.045\
+    );\
+    helmetBase.position.y = 0.08;\
+    headGroup.add(helmetBase);\
+\
+    const helmetRim = addAnimeOutline(\
+      new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.07, 12, 28), toonMat(0xd93026)),\
+      1.05\
+    );\
+    helmetRim.rotation.x = Math.PI / 2;\
+    helmetRim.position.y = 0.16;\
+    headGroup.add(helmetRim);\
+\
+    const crownGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), new THREE.MeshBasicMaterial(\{ color: 0xff4242 \}));\
+    crownGem.position.set(0, 0.32, 0.77);\
+    headGroup.add(crownGem);\
+\
+    const plume = addAnimeOutline(\
+      new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.65, 12), toonMat(0xe62929)),\
+      1.07\
+    );\
+    plume.position.set(0, 1.12, -0.05);\
+    plume.rotation.x = -0.22;\
+    headGroup.add(plume);\
+\
+    // \uc0\u21205 \u28459 \u31070 \u26126 \u20809 \u36650 \
+    const halo = new THREE.Mesh(\
+      new THREE.TorusGeometry(1.18, 0.045, 12, 48),\
+      new THREE.MeshBasicMaterial(\{ color: 0xffe28a, transparent: true, opacity: 0.7 \})\
+    );\
+    halo.position.set(0, 0.65, -0.55);\
+    cheKungGroup.add(halo);\
+\
+    // ---- 4. 3D \uc0\u21205 \u28459 \u31844 \u31570 \u65288 \u21547 \u38617 \u25163 \u25447 \u31570 \u33287 \u12300 \u31844 \u12301 \u23383 \u32011 \u29702  + \u26371 \u32233 \u32233 \u21319 \u36215 \u30340 \u38728 \u31844 \u65289  ----\
+    const bucketPivot = new THREE.Group();\
+    bucketPivot.position.set(0, -0.18, 1.15);\
+    scene.add(bucketPivot);\
+\
+    function createBucketTexture() \{\
+      const c = document.createElement('canvas');\
+      c.width = 512;\
+      c.height = 512;\
+      const ctx = c.getContext('2d');\
+      ctx.fillStyle = '#bd2222';\
+      ctx.fillRect(0, 0, 512, 512);\
+      ctx.strokeStyle = 'rgba(70, 10, 10, 0.32)';\
+      ctx.lineWidth = 4;\
+      for (let x = 0; x < 512; x += 32) \{\
+        ctx.beginPath();\
+        ctx.moveTo(x, 0);\
+        ctx.lineTo(x, 512);\
+        ctx.stroke();\
+      \}\
+      ctx.fillStyle = '#f9dc8c';\
+      ctx.strokeStyle = '#3d0909';\
+      ctx.lineWidth = 8;\
+      ctx.font = '900 175px "Noto Serif TC", serif';\
+      ctx.textAlign = 'center';\
+      ctx.textBaseline = 'middle';\
+      [128, 384].forEach((cx) => \{\
+        ctx.strokeText('\uc0\u31844 ', cx, 265);\
+        ctx.fillText('\uc0\u31844 ', cx, 265);\
+      \});\
+      const tex = new THREE.CanvasTexture(c);\
+      tex.needsUpdate = true;\
+      return tex;\
+    \}\
+\
+    const bucketMat = new THREE.MeshToonMaterial(\{ map: createBucketTexture(), gradientMap: toonGrad \});\
+    const bucketMesh = addAnimeOutline(\
+      new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.76, 1.75, 28), bucketMat),\
+      1.04\
+    );\
+    bucketMesh.userData.clickable = 'bucket';\
+    bucketPivot.add(bucketMesh);\
+\
+    [0.86, -0.84].forEach((y) => \{\
+      const ring = addAnimeOutline(\
+        new THREE.Mesh(new THREE.TorusGeometry(y > 0 ? 0.84 : 0.78, 0.055, 12, 32), toonMat(0xf5c957)),\
+        1.05\
+      );\
+      ring.rotation.x = Math.PI / 2;\
+      ring.position.y = y;\
+      ring.userData.clickable = 'bucket';\
+      bucketPivot.add(ring);\
+    \});\
+\
+    const staticSticks = [];\
+    for (let i = 0; i < 24; i++) \{\
+      const angle = (i / 24) * Math.PI * 2 + Math.random() * 0.2;\
+      const rad = 0.14 + Math.random() * 0.45;\
+      const sGrp = new THREE.Group();\
+      const wood = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.35, 0.025), toonMat(0xf6e6bf));\
+      const redTip = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.22, 0.028), toonMat(0xd92929));\
+      redTip.position.y = 0.58;\
+      sGrp.add(wood, redTip);\
+      sGrp.position.set(Math.cos(angle) * rad, 0.65 + Math.random() * 0.18, Math.sin(angle) * rad);\
+      sGrp.rotation.set((Math.random() - 0.5) * 0.14, angle, (Math.random() - 0.5) * 0.14);\
+      sGrp.userData = \{ baseY: sGrp.position.y, clickable: 'bucket' \};\
+      bucketPivot.add(sGrp);\
+      staticSticks.push(sGrp);\
+    \}\
+\
+    // \uc0\u20027 \u35282 \u38728 \u31844 \u65288 \u25277 \u31844 \u26178 \u24930 \u24930 \u21319 \u36215 \u20006 \u36493 \u20986 \u65289 \
+    const heroStick = new THREE.Group();\
+    const heroWood = addAnimeOutline(\
+      new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.75, 0.045), toonMat(0xfff4d4, 0x332200)),\
+      1.07\
+    );\
+    const heroTip = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.28, 0.05), toonMat(0xe62222, 0x330000));\
+    heroTip.position.y = 0.74;\
+    heroStick.add(heroWood, heroTip);\
+    heroStick.position.set(0, 0.55, 0.25);\
+    heroStick.visible = false;\
+    bucketPivot.add(heroStick);\
+\
+    // \uc0\u38617 \u25163 \u25447 \u31570 \u65288 Q \u29256 \u25163 \u21218 \u65289 \
+   .forEach((dir) => \{\
+      const handGrp = new THREE.Group();\
+      handGrp.position.set(dir * 0.94, -0.15, 0.2);\
+\
+      const palm = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 16), toonMat(0xffdfc4)), 1.06);\
+      palm.scale.set(0.95, 1.15, 0.85);\
+      palm.userData.clickable = 'bucket';\
+      handGrp.add(palm);\
+\
+      for (let f = 0; f < 4; f++) \{\
+        const finger = addAnimeOutline(new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), toonMat(0xffdfc4)), 1.08);\
+        finger.scale.set(1.5, 0.85, 0.85);\
+        finger.position.set(dir * -0.18, 0.14 - f * 0.1, 0.16);\
+        finger.userData.clickable = 'bucket';\
+        handGrp.add(finger);\
+      \}\
+\
+      const sleeve = addAnimeOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 0.65, 14), toonMat(0xb82222)), 1.05);\
+      sleeve.position.set(dir * 0.28, -0.35, -0.08);\
+      sleeve.rotation.z = dir * 0.55;\
+      handGrp.add(sleeve);\
+\
+      const cuff = addAnimeOutline(new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.04, 10, 20), toonMat(0xf5c957)), 1.06);\
+      cuff.position.set(dir * 0.14, -0.14, -0.02);\
+      cuff.rotation.y = Math.PI / 2;\
+      cuff.rotation.x = dir * 0.55;\
+      handGrp.add(cuff);\
+\
+      bucketPivot.add(handGrp);\
+    \});\
+\
+    // \uc0\u39108 \u28014 \u37329 \u31881 \u26143 \u20809 \u31890 \u23376 \
+    const sparkleCount = 45;\
+    const sparkleGeo = new THREE.BufferGeometry();\
+    const sparklePos = new Float32Array(sparkleCount * 3);\
+    for (let i = 0; i < sparkleCount; i++) \{\
+      sparklePos[i * 3] = (Math.random() - 0.5) * 9;\
+      sparklePos[i * 3 + 1] = (Math.random() - 0.5) * 6 + 0.8;\
+      sparklePos[i * 3 + 2] = (Math.random() - 0.5) * 5;\
+    \}\
+    sparkleGeo.setAttribute('position', new THREE.BufferAttribute(sparklePos, 3));\
+    const sparkleMat = new THREE.PointsMaterial(\{ color: 0xffe48f, size: 0.12, transparent: true, opacity: 0.75 \});\
+    const sparkles = new THREE.Points(sparkleGeo, sparkleMat);\
+    scene.add(sparkles);\
+\
+    /* =========================================================================\
+       \uc0\u22235 \u12289 \u27714 \u31844 \u29376 \u24907 \u31649 \u29702 \u33287 \u19977 \u31278 \u25622 \u31844 \u20114 \u21205 \u65288 \u25353 \u37397  / \u25163 \u25351 \u35320 \u30896 \u31844 \u31570  / \u25163 \u27231 \u38464 \u34746 \u20736 \u65289 \
+       ========================================================================= */\
+    const state = \{\
+      topic: '\uc0\u32156 \u21512 \u36939 \u21218 ',\
+      shakeCount: 0,\
+      requiredShakes: Math.random() < 0.45 ? 1 : 2,\
+      isDrawing: false,\
+      shakeEnergy: 0,\
+      stickRiseProgress: 0,\
+      gyroEnabled: false,\
+      gyroProgress: 0,\
+      lastGyroTrigger: 0,\
+      cheKungCheer: 0,\
+      lastDrawnLot: null,\
+      lastReportText: '',\
+      lastResultData: null,\
+      lastPngDataUrl: '',\
+      lastPngBlob: null\
+    \};\
+\
+    const els = \{\
+      page1: document.getElementById('page1-ui'),\
+      page2: document.getElementById('page2-modal'),\
+      pngModal: document.getElementById('png-preview-modal'),\
+      pngImg: document.getElementById('png-preview-img'),\
+      topicGrid: document.getElementById('topic-grid'),\
+      wishWrap: document.getElementById('wish-box-wrap'),\
+      wishInput: document.getElementById('wish-input'),\
+      charCount: document.getElementById('char-count'),\
+      wishHint: document.getElementById('wish-hint'),\
+      chibiBubble: document.getElementById('chibi-bubble'),\
+      spiritBar: document.getElementById('spirit-bar'),\
+      spiritText: document.getElementById('spirit-text'),\
+      guideMain: document.getElementById('guide-main'),\
+      guideSub: document.getElementById('guide-sub'),\
+      btnShake: document.getElementById('btn-shake'),\
+      btnGyro: document.getElementById('btn-gyro'),\
+      gyroSub: document.getElementById('gyro-sub'),\
+      btnBgm: document.getElementById('btn-bgm'),\
+      btnSfx: document.getElementById('btn-sfx'),\
+      toast: document.getElementById('toast')\
+    \};\
+\
+    function showToast(msg) \{\
+      els.toast.textContent = msg;\
+      els.toast.classList.add('show');\
+      clearTimeout(showToast._t);\
+      showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2800);\
+    \}\
+\
+    function setBubble(text) \{\
+      els.chibiBubble.textContent = `Q\uc0\u29256 \u36554 \u20844 \u65306 \u12300 $\{text\}\u12301 `;\
+    \}\
+\
+    function updateSpiritMeter(pct) \{\
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));\
+      els.spiritBar.style.width = clamped + '%';\
+      els.spiritText.textContent = `\uc0\u35488 \u24515 \u24863 \u25033 \u24230 \u65306 $\{clamped\}%`;\
+    \}\
+\
+    // \uc0\u20027 \u38988 \u20999 \u25563 \
+    els.topicGrid.addEventListener('click', (e) => \{\
+      const btn = e.target.closest('.topic-chip');\
+      if (!btn || state.isDrawing) return;\
+      document.querySelectorAll('.topic-chip').forEach((b) => b.classList.remove('active'));\
+      btn.classList.add('active');\
+      state.topic = btn.dataset.topic;\
+\
+      if (state.topic === '\uc0\u32156 \u21512 \u36939 \u21218 ') \{\
+        els.wishWrap.classList.remove('collapsed');\
+        setBubble('\uc0\u35531 \u22312 \u23565 \u35441 \u26694 \u23531 \u19979  10 \u33267  1000 \u23383 \u30340 \u24515 \u39000 \u65292 \u36554 \u20844 \u28858 \u20320 \u24230 \u36523 \u35299 \u31844 \u65281 ');\
+      \} else \{\
+        els.wishWrap.classList.add('collapsed');\
+        setBubble(`\uc0\u20320 \u36984 \u25799 \u20102 \u21839 \u12300 $\{state.topic\}\u12301 \u65292 \u35488 \u24515 \u40664 \u24565 \u24460 \u21363 \u21487 \u25622 \u31844 \u25110 \u35320 \u30896 \u31844 \u31570 \u65281 `);\
+      \}\
+      resetShakeProgress();\
+    \});\
+\
+    // \uc0\u32156 \u21512 \u36939 \u21218 \u23383 \u25976 \u35336 \u31639  (10 - 1000 \u23383 \u65292 \u21253 \u25324 \u27161 \u40670 \u31526 \u34399 )\
+    function updateWishCounter() \{\
+      const len = els.wishInput.value.trim().length;\
+      els.charCount.textContent = `$\{len\} / 1000 \uc0\u23383 `;\
+      if (len >= 10 && len <= 1000) \{\
+        els.charCount.className = 'char-count valid';\
+        els.wishHint.textContent = '\uc0\u9989  \u23383 \u25976 \u21512 \u31526 \u35215 \u23450 \u65292 \u21487 \u20197 \u35488 \u24515 \u25622 \u31844 \u20102 \u65281 ';\
+      \} else if (len < 10) \{\
+        els.charCount.className = 'char-count invalid';\
+        els.wishHint.textContent = `\uc0\u23578 \u27424  $\{10 - len\} \u23383 \u65288 \u38656  10\'961000 \u23383 \u65292 \u21547 \u27161 \u40670 \u65289 `;\
+      \} else \{\
+        els.charCount.className = 'char-count invalid';\
+        els.wishHint.textContent = '\uc0\u24050 \u36229 \u36942  1000 \u23383 \u19978 \u38480 \u65292 \u35531 \u31245 \u20316 \u31934 \u31777 ';\
+      \}\
+    \}\
+    els.wishInput.addEventListener('input', updateWishCounter);\
+\
+    document.getElementById('btn-sample-wish').addEventListener('click', () => \{\
+      const samples = [\
+        '\uc0\u36554 \u20844 \u20320 \u22909 \u65292 \u25105 \u24819 \u21839 \u26410 \u20358 \u19968 \u24180 \u25105 \u30340 \u20107 \u26989 \u30332 \u23637 \u33287 \u36001 \u36939 \u22914 \u20309 \u65311 \u26368 \u36817 \u32771 \u24942 \u36681 \u25563 \u26032 \u29872 \u22659 \u25110 \u29229 \u21462 \u26185 \u21319 \u65292 \u24076 \u26395 \u25351 \u40670 \u26041 \u21521 \u33287 \u21270 \u35299 \u38459 \u28399 \u30340 \u26041 \u27861 \u12290 ',\
+        '\uc0\u35488 \u24515 \u35531 \u21839 \u36554 \u20844 \u65306 \u25105 \u20170 \u24180 \u22312 \u23416 \u26989 \u36914 \u20462 \u12289 \u20154 \u38555 \u38364 \u20418 \u33287 \u36523 \u24515 \u20581 \u24247 \u26041 \u38754 \u38656 \u35201 \u27880 \u24847 \u20160 \u40636 \u65311 \u26410 \u20358 \u19968 \u24180 \u22914 \u20309 \u21152 \u24375 \u25972 \u39636 \u22909 \u36939 \u21218 \u65311 '\
+      ];\
+      els.wishInput.value = samples[Math.floor(Math.random() * samples.length)];\
+      updateWishCounter();\
+      setBubble('\uc0\u25910 \u21040 \u20320 \u30340 \u24515 \u39000 \u21862 \u65281 \u29694 \u22312 \u21487 \u20197 \u25353 \u12300 \u25622 \u31844 \u12301 \u25507 \u12289 \u40670 \u35320 \u31844 \u31570 \u25110 \u25622 \u26179 \u25163 \u27231 \u65281 ');\
+    \});\
+\
+    function validateBeforeShake() \{\
+      if (state.topic === '\uc0\u32156 \u21512 \u36939 \u21218 ') \{\
+        const len = els.wishInput.value.trim().length;\
+        if (len < 10 || len > 1000) \{\
+          showToast('\uc0\u9888 \u65039  \u36984 \u25799 \u12300 \u32156 \u21512 \u36939 \u21218 \u12301 \u38656 \u36664 \u20837  10 \u33267  1000 \u23383 \u65288 \u21547 \u27161 \u40670 \u65289 \u65281 ');\
+          setBubble('\uc0\u21892 \u20449 \u35531 \u20808 \u36664 \u20837 \u33267 \u23569  10 \u23383 \u65288 \u21547 \u27161 \u40670 \u65289 \u30340 \u24515 \u39000 \u25110 \u21839 \u38988 \u65292 \u36554 \u20844 \u20808 \u21487 \u20197 \u31934 \u28310 \u35299 \u31844 \u21568 \u65281 ');\
+          els.wishInput.focus();\
+          return false;\
+        \}\
+      \}\
+      return true;\
+    \}\
+\
+    function resetShakeProgress() \{\
+      state.shakeCount = 0;\
+      state.requiredShakes = Math.random() < 0.45 ? 1 : 2;\
+      state.isDrawing = false;\
+      state.stickRiseProgress = 0;\
+      state.gyroProgress = 0;\
+      heroStick.visible = false;\
+      heroStick.position.set(0, 0.55, 0.25);\
+      heroStick.rotation.set(0, 0, 0);\
+      els.btnShake.disabled = false;\
+      els.guideMain.textContent = '\uc0\u38617 \u25163 \u25447 \u31570 \u65292 \u35488 \u24515 \u40664 \u24565 \u25152 \u21839 \u20043 \u20107 ';\
+      els.guideSub.textContent = '\uc0\u26041 \u24335 \u65306 \u9312  \u25353 \u12300 \u25622 \u31844 \u12301 \u25507 \u12288 \u9313  \u25163 \u25351 \u40670 \u35320  3D \u31844 \u31570 \u12288 \u9314  \u25622 \u26179 \u25163 \u27231 ';\
+      updateSpiritMeter(0);\
+    \}\
+\
+    function triggerManualShake(source) \{\
+      if (state.isDrawing) return;\
+      if (!validateBeforeShake()) return;\
+\
+      audio.playRattle();\
+      if (navigator.vibrate) navigator.vibrate();\
+\
+      state.shakeCount += 1;\
+      state.cheKungCheer = 1.0;\
+\
+      if (state.shakeCount < state.requiredShakes) \{\
+        state.shakeEnergy = 0.65;\
+        updateSpiritMeter(55);\
+        if (source === 'touch') \{\
+          els.guideMain.textContent = '\uc0\u31844 \u31570 \u24494 \u24494 \u26179 \u21205 \u65281 \u35531 \u20877 \u29992 \u25163 \u25351 \u36629 \u35320 \u22810 \u19968 \u19979 \u31844 \u31570 \u65374 ';\
+          els.guideSub.textContent = '\uc0\u24863 \u25033 \u21040 \u20320 \u30340 \u35488 \u24847 \u20102 \u65292 \u20877 \u35320 \u30896 \u19968 \u19979 \u38728 \u31844 \u23601 \u26371 \u32233 \u32233 \u29694 \u36523 \u65281 ';\
+          setBubble('\uc0\u22909 \u26377 \u35488 \u24847 \u65281 \u20877 \u36629 \u35320 \u19968 \u19979 \u31844 \u31570 \u65292 \u38728 \u31844 \u23601 \u24555 \u36339 \u20986 \u22175 \u21862 \u65281 ');\
+        \} else \{\
+          els.guideMain.textContent = '\uc0\u31844 \u31570 \u24494 \u24494 \u26179 \u21205 \u65281 \u35531 \u20877 \u35488 \u24515 \u25353 \u22810 \u19968 \u19979 \u12300 \u25622 \u31844 \u12301 \u25507 \u65374 ';\
+          els.guideSub.textContent = '\uc0\u38728 \u31844 \u27491 \u22312 \u31570 \u20839 \u39686 \u21205 \u65292 \u20877 \u25353 \u19968 \u19979 \u21363 \u21487 \u32233 \u32233 \u21319 \u36215 \u65281 ';\
+          setBubble('\uc0\u24046 \u23569 \u23569 \u23601 \u20986 \u31844 \u21862 \u65281 \u35531 \u20877 \u25353 \u22810 \u19968 \u19979 \u12300 \u25622 \u31844 \u12301 \u25507 \u65281 ');\
+        \}\
+      \} else \{\
+        beginStickReveal();\
+      \}\
+    \}\
+\
+    function beginStickReveal() \{\
+      if (state.isDrawing) return;\
+      state.isDrawing = true;\
+      state.shakeEnergy = 1.35;\
+      state.stickRiseProgress = 0.01;\
+      els.btnShake.disabled = true;\
+      updateSpiritMeter(100);\
+      els.guideMain.textContent = '\uc0\u10024  \u38728 \u31844 \u24863 \u25033 \u25104 \u21151 \u65292 \u32233 \u32233 \u36493 \u20986 \u20013 \'97\'97';\
+      els.guideSub.textContent = '\uc0\u27491 \u22312 \u35531 \u36554 \u20844 \u28858 \u20320 \u38283 \u21855 \u23560 \u23660 \u35299 \u31844 \u21367 \u36600 ...';\
+      setBubble('\uc0\u38728 \u31844 \u20986 \u29200 \u21862 \u65281 \u31561 \u25105 \u21516 \u20320 \u20180 \u32048 \u35299 \u35712 \u22825 \u27231 \u65281 ');\
+      heroStick.visible = true;\
+      audio.playStickPop();\
+      if (navigator.vibrate) navigator.vibrate([80, 40, 120]);\
+    \}\
+\
+    // \uc0\u26041 \u24335  A\u65306 \u25622 \u31844 \u25353 \u37397 \
+    els.btnShake.addEventListener('click', () => triggerManualShake('button'));\
+\
+    // \uc0\u26041 \u24335  C\u65306 \u25163 \u25351 \u40670 \u25802  / \u35320 \u30896  3D \u31844 \u31570 \u65288 \u21450 \u39080 \u36554 \u12289 Q \u29256 \u36554 \u20844 \u24425 \u34507 \u65289 \
+    const raycaster = new THREE.Raycaster();\
+    const pointer = new THREE.Vector2();\
+\
+    function handleCanvasPointer(clientX, clientY) \{\
+      const rect = renderer.domElement.getBoundingClientRect();\
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;\
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;\
+      raycaster.setFromCamera(pointer, camera);\
+\
+      const hits = raycaster.intersectObjects(scene.children, true);\
+      for (const hit of hits) \{\
+        const tag = hit.object.userData.clickable;\
+        if (tag === 'bucket') \{\
+          triggerManualShake('touch');\
+          return;\
+        \}\
+        if (tag === 'pinwheel') \{\
+          pinwheels.forEach((w) => (w.userData.spinSpeed = 0.36));\
+          audio.playPinwheel();\
+          setBubble('\uc0\u36681 \u36681 \u36554 \u20844 \u37329 \u39080 \u36554 \u65292 \u25226 \u34928 \u36939 \u21561 \u36208 \u65292 \u22909 \u36939 \u36681 \u22475 \u36523 \u65281 ');\
+          showToast('\uc0\u55356 \u57249  \u37329 \u39080 \u36554 \u39640 \u36895 \u36681 \u21205 \u65281 \u22909 \u36939 \u21152 \u25345 \u20013 \u65281 ');\
+          return;\
+        \}\
+        if (tag === 'chekung') \{\
+          state.cheKungCheer = 1.2;\
+          audio.playPinwheel();\
+          const quotes = [\
+            '\uc0\u24515 \u35488 \u21063 \u38728 \u65292 \u20445 \u25345 \u27491 \u24565 \u33258 \u28982 \u33836 \u20107 \u38918 \u24847 \u65281 ',\
+            '\uc0\u21780 \u20351 \u32202 \u24373 \u65292 \u26377 \u36554 \u20844 \u22823 \u20803 \u24101 \u24171 \u20320 \u25351 \u40670 \u36855 \u27941 \u65281 ',\
+            '\uc0\u35430 \u19979 \u25622 \u26179 \u25163 \u27231 \u25110 \u32773 \u30452 \u25509 \u36629 \u35320 \u31844 \u31570 \u65292 \u25163 \u24863 \u26356 \u30495 \u23526 \u13774 \u65281 '\
+          ];\
+          setBubble(quotes[Math.floor(Math.random() * quotes.length)]);\
+          return;\
+        \}\
+      \}\
+    \}\
+\
+    renderer.domElement.addEventListener('pointerup', (e) => \{\
+      handleCanvasPointer(e.clientX, e.clientY);\
+    \});\
+\
+    // \uc0\u26041 \u24335  B\u65306 \u25163 \u27231 \u38464 \u34746 \u20736 \u65295 \u21152 \u36895 \u24230 \u24863 \u25033 \u27714 \u31844 \
+    function onDeviceMotion(e) \{\
+      if (!state.gyroEnabled || state.isDrawing || els.page2.classList.contains('show')) return;\
+      const acc = e.accelerationIncludingGravity || e.acceleration;\
+      if (!acc) return;\
+      const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);\
+      const delta = Math.abs(mag - 9.8);\
+      const now = Date.now();\
+\
+      if (delta > 3.6 && now - state.lastGyroTrigger > 260) \{\
+        if (!validateBeforeShake()) return;\
+        state.lastGyroTrigger = now;\
+        state.shakeEnergy = Math.min(1.4, state.shakeEnergy + 0.55);\
+        state.gyroProgress += 36;\
+        state.cheKungCheer = 0.9;\
+        audio.playRattle();\
+        if (navigator.vibrate) navigator.vibrate(35);\
+\
+        updateSpiritMeter(state.gyroProgress);\
+        els.guideMain.textContent = '\uc0\u25163 \u27231 \u25622 \u26179 \u24863 \u25033 \u20013 \u65281 \u35531 \u32380 \u32396 \u36629 \u25622 \u25163 \u27231 \u65374 ';\
+        els.guideSub.textContent = `\uc0\u24863 \u25033 \u36914 \u24230  $\{Math.min(100, Math.round(state.gyroProgress))\}%\u65292 \u38728 \u31844 \u21363 \u23559 \u36493 \u20986 \u65281 `;\
+\
+        if (state.gyroProgress >= 100) \{\
+          beginStickReveal();\
+        \}\
+      \}\
+    \}\
+\
+    function onDeviceOrientation(e) \{\
+      if (!state.gyroEnabled || state.isDrawing) return;\
+      if (typeof e.gamma === 'number' && typeof e.beta === 'number') \{\
+        const targetZ = THREE.MathUtils.clamp(-e.gamma * 0.012, -0.32, 0.32);\
+        const targetX = THREE.MathUtils.clamp((e.beta - 45) * 0.008, -0.22, 0.22);\
+        bucketPivot.rotation.z += (targetZ - bucketPivot.rotation.z) * 0.15;\
+        bucketPivot.rotation.x += (targetX - bucketPivot.rotation.x) * 0.15;\
+      \}\
+    \}\
+\
+    els.btnGyro.addEventListener('click', async () => \{\
+      if (state.gyroEnabled) \{\
+        state.gyroEnabled = false;\
+        window.removeEventListener('devicemotion', onDeviceMotion);\
+        window.removeEventListener('deviceorientation', onDeviceOrientation);\
+        els.btnGyro.classList.remove('active');\
+        els.gyroSub.textContent = '\uc0\u25163 \u27231 \u38464 \u34746 \u20736 \u24863 \u25033 ';\
+        showToast('\uc0\u24050 \u38364 \u38281 \u25163 \u27231 \u25622 \u26179 \u24863 \u25033 ');\
+        return;\
+      \}\
+\
+      if (typeof DeviceMotionEvent === 'undefined') \{\
+        showToast('\uc0\u27492 \u35037 \u32622 \u19981 \u25903 \u25588 \u38464 \u34746 \u20736 \u65292 \u35531 \u20351 \u29992 \u25353 \u37397 \u25110 \u35320 \u30896 \u31844 \u31570 \u65281 ');\
+        return;\
+      \}\
+\
+      try \{\
+        if (typeof DeviceMotionEvent.requestPermission === 'function') \{\
+          const res = await DeviceMotionEvent.requestPermission();\
+          if (res !== 'granted') \{\
+            showToast('\uc0\u26410 \u25480 \u27402 \u21205 \u20316 \u24863 \u25033 \u27402 \u38480 \u65292 \u35531 \u25913 \u29992 \u25353 \u37397 \u25110 \u35320 \u30896 \u31844 \u31570 ');\
+            return;\
+          \}\
+        \}\
+        state.gyroEnabled = true;\
+        window.addEventListener('devicemotion', onDeviceMotion);\
+        window.addEventListener('deviceorientation', onDeviceOrientation);\
+        els.btnGyro.classList.add('active');\
+        els.gyroSub.textContent = '\uc0\u24863 \u25033 \u24050 \u38283 \u21855 \u12539 \u25622 \u26179 \u25163 \u27231 ';\
+        setBubble('\uc0\u38464 \u34746 \u20736 \u24050 \u38283 \u21855 \u65281 \u29694 \u22312 \u38617 \u25163 \u25569 \u23526 \u25163 \u27231 \u65292 \u21069 \u24460 \u36629 \u36629 \u25622 \u26179 \u21363 \u21487 \u20986 \u31844 \u65281 ');\
+        showToast('\uc0\u55357 \u56561  \u24050 \u21855 \u29992 \u25163 \u27231 \u25622 \u26179 \u27714 \u31844 \u65281 \u35531 \u25622 \u26179 \u25163 \u27231 ');\
+      \} catch (err) \{\
+        showToast('\uc0\u28961 \u27861 \u21855 \u29992 \u38464 \u34746 \u20736 \u65288 \u38656  HTTPS \u29872 \u22659 \u65289 \u65292 \u35531 \u29992 \u25353 \u37397 \u25110 \u40670 \u35320 \u31844 \u31570 ');\
+      \}\
+    \});\
+\
+    els.btnBgm.addEventListener('click', () => \{\
+      const on = audio.toggleBgm();\
+      els.btnBgm.textContent = on ? '\uc0\u55356 \u57269  \u38899 \u27138 \u65306 \u38283 ' : '\u55356 \u57269  \u38899 \u27138 \u65306 \u38364 ';\
+      els.btnBgm.classList.toggle('off', !on);\
+    \});\
+    els.btnSfx.addEventListener('click', () => \{\
+      audio.sfxOn = !audio.sfxOn;\
+      els.btnSfx.textContent = audio.sfxOn ? '\uc0\u55357 \u56586  \u38899 \u25928 \u65306 \u38283 ' : '\u55357 \u56583  \u38899 \u25928 \u65306 \u38364 ';\
+      els.btnSfx.classList.toggle('off', !audio.sfxOn);\
+    \});\
+\
+    /* =========================================================================\
+       \uc0\u20116 \u12289 \u21205 \u24907 \u22825 \u24178 \u22320 \u25903 \u12289 \u20116 \u34892 \u34899 \u25976 \u33287 \u23560 \u26989 \u35299 \u31844 \u24341 \u25806 \u65288 \u32085 \u19981 \u23531 \u27515 \u26085 \u26399 \u65289 \
+       ========================================================================= */\
+    const STEMS = ['\uc0\u30002 ', '\u20057 ', '\u19993 ', '\u19969 ', '\u25098 ', '\u24049 ', '\u24218 ', '\u36763 ', '\u22764 ', '\u30328 '];\
+    const BRANCHES = ['\uc0\u23376 ', '\u19985 ', '\u23493 ', '\u21359 ', '\u36784 ', '\u24051 ', '\u21320 ', '\u26410 ', '\u30003 ', '\u37193 ', '\u25100 ', '\u20133 '];\
+    const ZODIACS = ['\uc0\u40736 ', '\u29275 ', '\u34382 ', '\u20820 ', '\u40845 ', '\u34503 ', '\u39340 ', '\u32650 ', '\u29492 ', '\u38622 ', '\u29399 ', '\u35948 '];\
+    const STEM_WUXING = ['\uc0\u26408 ', '\u26408 ', '\u28779 ', '\u28779 ', '\u22303 ', '\u22303 ', '\u37329 ', '\u37329 ', '\u27700 ', '\u27700 '];\
+\
+    const WUXING_INFO = \{\
+      \uc0\u26408 : \{ color: '\u32736 \u32160 \u12289 \u38738 \u30887 \u33394 ', dir: '\u27491 \u26481 \u12289 \u26481 \u21335 \u26041 ', num: '3\u12289 8', gen: '\u28779 ', ke: '\u22303 ', help: '\u27700 ', item: '\u32160 \u26893 \u30406 \u26685 \u12289 \u26408 \u36074 \u39166 \u29289 \u25110 \u38738 \u29577 ' \},\
+      \uc0\u28779 : \{ color: '\u26417 \u32005 \u12289 \u26262 \u27225 \u12289 \u32043 \u32005 \u33394 ', dir: '\u27491 \u21335 \u26041 ', num: '2\u12289 7', gen: '\u22303 ', ke: '\u37329 ', help: '\u26408 ', item: '\u32005 \u29802 \u29785 \u12289 \u26262 \u33394 \u29128 \u39166 \u25110 \u36681 \u21205 \u36554 \u20844 \u39080 \u36554 ' \},\
+      \uc0\u22303 : \{ color: '\u26262 \u40643 \u12289 \u31859 \u30333 \u12289 \u22823 \u22320 \u26837 ', dir: '\u26481 \u21271 \u12289 \u35199 \u21335 \u26041 ', num: '5\u12289 0', gen: '\u37329 ', ke: '\u27700 ', help: '\u28779 ', item: '\u40643 \u27700 \u26230 \u12289 \u38518 \u29943 \u25850 \u35373 \u25110 \u31337 \u37325 \u30382 \u20214 ' \},\
+      \uc0\u37329 : \{ color: '\u32020 \u30333 \u12289 \u39321 \u27315 \u37329 \u12289 \u37504 \u28784 \u33394 ', dir: '\u27491 \u35199 \u12289 \u35199 \u21271 \u26041 ', num: '4\u12289 9', gen: '\u27700 ', ke: '\u26408 ', help: '\u22303 ', item: '\u37329 \u33394 \u39080 \u36554 \u21514 \u39166 \u12289 \u37329 \u23660 \u33109 \u37686 \u25110 \u30333 \u27700 \u26230 ' \},\
+      \uc0\u27700 : \{ color: '\u28145 \u34253 \u12289 \u28023 \u34253 \u12289 \u29572 \u40657 \u33394 ', dir: '\u27491 \u21271 \u26041 ', num: '1\u12289 6', gen: '\u26408 ', ke: '\u28779 ', help: '\u37329 ', item: '\u28023 \u34253 \u23542 \u12289 \u40657 \u26332 \u30707 \u25110 \u20445 \u25345 \u23621 \u23460 \u27700 \u27683 \u27969 \u36890 ' \}\
+    \};\
+\
+    function getYearGanZhi(year) \{\
+      const idx = (year - 4) % 60;\
+      const stem = STEMS[idx % 10];\
+      const branch = BRANCHES[idx % 12];\
+      return \{\
+        ganZhi: stem + branch,\
+        zodiac: ZODIACS[idx % 12],\
+        element: STEM_WUXING[idx % 10]\
+      \};\
+    \}\
+\
+    function getDayGanZhi(dateObj) \{\
+      const base = new Date(1900, 0, 31);\
+      const cur = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());\
+      const diffDays = Math.round((cur - base) / 86400000);\
+      const idx = ((40 + diffDays) % 60 + 60) % 60;\
+      return \{\
+        ganZhi: STEMS[idx % 10] + BRANCHES[idx % 12],\
+        element: STEM_WUXING[idx % 10]\
+      \};\
+    \}\
+\
+    function formatZhDate(d) \{\
+      const days = ['\uc0\u26085 ', '\u19968 ', '\u20108 ', '\u19977 ', '\u22235 ', '\u20116 ', '\u20845 '];\
+      return `$\{d.getFullYear()\}\uc0\u24180 $\{d.getMonth() + 1\}\u26376 $\{d.getDate()\}\u26085 \u65288 \u26143 \u26399 $\{days[d.getDay()]\}\u65289 `;\
+    \}\
+\
+    function compareElements(elA, elB) \{\
+      if (elA === elB) return \{ rel: '\uc0\u27604 \u21644 \u21516 \u27683 ', desc: '\u27683 \u22580 \u21516 \u27493 \u20849 \u25391 \u65292 \u26377 \u21161 \u31337 \u22266 \u33258 \u36523 \u27493 \u35519 \u33287 \u32047 \u31309 \u23526 \u32318 \u12290 ' \};\
+      if (WUXING_INFO[elA].gen === elB) return \{ rel: '\uc0\u30456 \u29983 \u27844 \u31168 ', desc: '\u21033 \u26044 \u20027 \u21205 \u20184 \u20986 \u12289 \u21109 \u24847 \u30332 \u25582 \u33287 \u23637 \u29694 \u25165 \u33775 \u65292 \u20808 \u32789 \u32792 \u24460 \u35211 \u22238 \u22577 \u12290 ' \};\
+      if (WUXING_INFO[elB].gen === elA) return \{ rel: '\uc0\u24471 \u20196 \u21463 \u29983 ', desc: '\u23481 \u26131 \u29554 \u24471 \u22806 \u22312 \u36020 \u20154 \u12289 \u38263 \u36649 \u25110 \u26178 \u21218 \u21161 \u21147 \u65292 \u38918 \u21218 \u32780 \u28858 \u20107 \u21322 \u21151 \u20493 \u12290 ' \};\
+      if (WUXING_INFO[elA].ke === elB) return \{ rel: '\uc0\u20811 \u20986 \u27714 \u36001 ', desc: '\u38656 \u20197 \u27589 \u21147 \u33287 \u31574 \u30053 \u20811 \u26381 \u38459 \u31001 \u65292 \u20811 \u26381 \u24460 \u21453 \u32780 \u33021 \u25910 \u31339 \u23526 \u36074 \u25104 \u26524 \u12290 ' \};\
+      return \{ rel: '\uc0\u21463 \u20811 \u30952 \u31018 ', desc: '\u22806 \u22312 \u22739 \u21147 \u33287 \u32771 \u39511 \u36611 \u26126 \u39023 \u65292 \u23452 \u20197 \u26580 \u20811 \u21083 \u12289 \u23432 \u31337 \u26681 \u22522 \u20006 \u34249 \u21161 \u36890 \u38364 \u20116 \u34892 \u21270 \u35299 \u12290 ' \};\
+    \}\
+\
+    function numToChinese(n) \{\
+      const digits = ['\uc0\u38646 ', '\u19968 ', '\u20108 ', '\u19977 ', '\u22235 ', '\u20116 ', '\u20845 ', '\u19971 ', '\u20843 ', '\u20061 '];\
+      if (n <= 10) return n === 10 ? '\uc0\u21313 ' : digits[n];\
+      const ten = Math.floor(n / 10);\
+      const one = n % 10;\
+      return (ten === 1 ? '\uc0\u21313 ' : digits[ten] + '\u21313 ') + (one === 0 ? '' : digits[one]);\
+    \}\
+\
+    function detectWishFocus(text) \{\
+      const map = [\
+        \{ key: '\uc0\u20107 \u26989 \u33287 \u36681 \u24037 ', words: ['\u24037 ', '\u32887 ', '\u20107 \u26989 ', '\u21319 ', '\u38754 \u35430 ', '\u32769 \u38342 ', '\u20844 \u21496 ', '\u21109 \u26989 ', '\u36681 \u34892 ', '\u21069 \u36884 '] \},\
+        \{ key: '\uc0\u36001 \u36939 \u33287 \u25237 \u36039 ', words: ['\u36001 ', '\u37666 ', '\u25237 \u36039 ', '\u32929 \u31080 ', '\u36023 \u27155 ', '\u29983 \u24847 ', '\u20154 \u24037 ', '\u21152 \u34218 ', '\u27243 \u36001 '] \},\
+        \{ key: '\uc0\u24863 \u24773 \u33287 \u20154 \u32227 ', words: ['\u24863 ', '\u24859 ', '\u26691 \u33457 ', '\u23035 \u32227 ', '\u32080 \u23130 ', '\u25293 \u25302 ', '\u20998 \u25163 ', '\u24489 \u21512 ', '\u23565 \u35937 ', '\u21478 \u19968 \u21322 '] \},\
+        \{ key: '\uc0\u23416 \u26989 \u33287 \u32771 \u35430 ', words: ['\u23416 ', '\u32771 ', '\u35712 \u26360 ', '\u25104 \u32318 ', '\u35542 \u25991 ', '\u22823 \u23416 ', '\u36914 \u20462 ', '\u28204 \u39511 '] \},\
+        \{ key: '\uc0\u20581 \u24247 \u33287 \u24179 \u23433 ', words: ['\u30149 ', '\u20581 \u24247 ', '\u36523 \u39636 ', '\u24179 \u23433 ', '\u30561 \u30496 ', '\u24247 \u24489 ', '\u22739 \u21147 ', '\u24773 \u32210 '] \}\
+      ];\
+      const found = [];\
+      map.forEach((m) => \{\
+        if (m.words.some((w) => text.includes(w))) found.push(m.key);\
+      \});\
+      return found.length ? found.join('\uc0\u12289 ') : '\u25972 \u39636 \u20154 \u29983 \u26041 \u21521 \u33287 \u36939 \u21218 \u20296 \u23616 ';\
+    \}\
+\
+    function showFortuneResult() \{\
+      const lot = CHE_KUNG_LOTS[Math.floor(Math.random() * CHE_KUNG_LOTS.length)];\
+      state.lastDrawnLot = lot;\
+      const [num, grade, seal, motto, poem, lotElement] = lot;\
+\
+      const today = new Date();\
+      const nextYearDate = new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000);\
+      const todayYearGZ = getYearGanZhi(today.getFullYear());\
+      const todayDayGZ = getDayGanZhi(today);\
+      const nextYearGZ = getYearGanZhi(nextYearDate.getFullYear());\
+\
+      const relToday = compareElements(lotElement, todayDayGZ.element);\
+      const relNext = compareElements(lotElement, nextYearGZ.element);\
+\
+      const luckyElement = grade === '\uc0\u19978 ' ? lotElement : WUXING_INFO[lotElement].help;\
+      const luckyInfo = WUXING_INFO[luckyElement];\
+\
+      document.getElementById('result-date-badge').textContent =\
+        `$\{today.getFullYear()\}/$\{today.getMonth() + 1\}/$\{today.getDate()\} $\{todayDayGZ.ganZhi\}\uc0\u26085 `;\
+\
+      const sealEl = document.getElementById('result-seal');\
+      sealEl.innerHTML = `$\{seal[0]\}<br>$\{seal\}`;\
+      sealEl.className = 'seal-stamp ' + (grade === '\uc0\u19978 ' ? 'good' : grade === '\u20013 ' ? 'mid' : 'bad');\
+\
+      document.getElementById('result-lot-num').textContent = `\uc0\u31532 $\{numToChinese(num)\}\u31844 `;\
+      document.getElementById('result-lot-grade').textContent = `$\{grade\}\uc0\u31844 \u65288 $\{seal\}\u65289 `;\
+      document.getElementById('result-lot-motto').textContent = `\uc0\u12300 $\{motto\}\u12301 `;\
+\
+      const lines = poem.split(/[\uc0\u65292 \u65307 \u12290 ]/).filter(Boolean);\
+      document.getElementById('result-poem').innerHTML = lines\
+        .map((l, i) => `<div class="poem-line">$\{l\}$\{i % 2 === 0 ? '\uc0\u65292 ' : i === 1 ? '\u65307 ' : '\u12290 '\}</div>`)\
+        .join('');\
+\
+      const gradeSummary = \{\
+        \uc0\u19978 : `\u27492 \u31844 \u23660 \u27801 \u30000 \u36554 \u20844 \u24287 \u12300 \u19978 \u31844 \u65288 $\{seal\}\u65289 \u12301 \u65292 \u20027 \u27683 \u21218 \u26114 \u25562 \u12289 \u26178 \u27231 \u28472 \u29087 \u12290 \u31844 \u35433 \u20197 \u12300 $\{motto\}\u12301 \u28858 \u26680 \u24515 \u24847 \u35937 \u65292 \u35498 \u26126 \u20320 \u30446 \u21069 \u27491 \u34389 \u26044 \u32047 \u31309 \u35211 \u25928 \u25110 \u36020 \u20154 \u30456 \u21161 \u30340 \u19978 \u21319 \u36913 \u26399 \u65292 \u21482 \u35201 \u20445 \u25345 \u27491 \u24515 \u27491 \u24565 \u12289 \u25954 \u26044 \u25226 \u25569 \u33391 \u27231 \u65292 \u20415 \u33021 \u38918 \u21218 \u38283 \u23637 \u26032 \u23616 \u12290 `,\
+        \uc0\u20013 : `\u27492 \u31844 \u23660 \u27801 \u30000 \u36554 \u20844 \u24287 \u12300 \u20013 \u31844 \u65288 $\{seal\}\u65289 \u12301 \u65292 \u20027 \u24179 \u31337 \u20013 \u26377 \u35722 \u25976 \u12289 \u37325 \u22312 \u20998 \u23544 \u33287 \u31680 \u22863 \u12290 \u31844 \u35433 \u40670 \u20986 \u12300 $\{motto\}\u12301 \u65292 \u36554 \u20844 \u25552 \u37266 \u20320 \u20999 \u24524 \u24613 \u36481 \u25110 \u22909 \u39640 \u39446 \u36960 \u65292 \u20961 \u20107 \u38656 \u30475 \u28165 \u23616 \u21218 \u12289 \u23432 \u31337 \u22522 \u26412 \u30436 \u65292 \u24453 \u26178 \u27231 \u26126 \u26391 \u20877 \u36914 \u19968 \u27493 \u65292 \u20415 \u33021 \u21270 \u24179 \u28858 \u21513 \u12290 `,\
+        \uc0\u19979 : `\u27492 \u31844 \u23660 \u27801 \u30000 \u36554 \u20844 \u24287 \u12300 \u19979 \u31844 \u65288 $\{seal\}\u65289 \u12301 \u65292 \u20006 \u38750 \u32085 \u36335 \u65292 \u32780 \u26159 \u36554 \u20844 \u22823 \u20803 \u24101 \u30340 \u12300 \u36991 \u38570 \u35686 \u37912 \u12301 \u12290 \u31844 \u35433 \u35686 \u31034 \u12300 $\{motto\}\u12301 \u65292 \u39023 \u31034 \u29694 \u38542 \u27573 \u22806 \u22312 \u38459 \u21147 \u25110 \u26263 \u28263 \u36611 \u22810 \u65292 \u26368 \u24524 \u30828 \u30896 \u30828 \u33287 \u34909 \u21205 \u27770 \u31574 \u65307 \u21482 \u35201 \u20808 \u25910 \u25986 \u37586 \u33426 \u12289 \u20572 \u27493 \u27298 \u35222 \u32048 \u31680 \u65292 \u20415 \u33021 \u25104 \u21151 \u25803 \u29022 \u36681 \u21361 \u28858 \u23433 \u12290 `\
+      \}[grade];\
+      document.getElementById('result-core').textContent = gradeSummary;\
+\
+      const wishText = els.wishInput.value.trim();\
+      let topicTitle = `\uc0\u55356 \u57263  \u37341 \u23565 \u12300 $\{state.topic\}\u12301 \u20043 \u23560 \u26989 \u25209 \u26039 `;\
+      let topicAnalysis = '';\
+\
+      if (state.topic === '\uc0\u32156 \u21512 \u36939 \u21218 ' && wishText.length >= 10) \{\
+        const focus = detectWishFocus(wishText);\
+        const excerpt = wishText.length > 42 ? wishText.slice(0, 42) + '\'85\'85' : wishText;\
+        topicTitle = `\uc0\u55356 \u57263  \u37341 \u23565 \u20320 \u25152 \u23531 \u24515 \u39000 \u65288 $\{focus\}\u65289 \u20043 \u23560 \u23660 \u25209 \u26039 `;\
+        topicAnalysis = `\uc0\u21892 \u20449 \u22312 \u24515 \u39000 \u20013 \u25552 \u21040 \u12300 $\{excerpt\}\u12301 \u65292 \u26680 \u24515 \u38364 \u20999 \u33853 \u22312 \u12304 $\{focus\}\u12305 \u12290 \u23565 \u29031 \u31532 $\{num\}\u31844 \u12300 $\{motto\}\u12301 \u20043 \u21350 \u35937 \u65306 ` +\
+          (grade === '\uc0\u19978 '\
+            ? `\uc0\u20320 \u25152 \u25499 \u24565 \u20043 \u20107 \u24050 \u26377 \u26126 \u39023 \u36681 \u27231 \u33287 \u38918 \u21218 \u21147 \u37327 \u65292 \u24314 \u35696 \u25226 \u37325 \u24515 \u25918 \u22312 \u26368 \u20855 \u25226 \u25569 \u30340 \u19968 \u33267 \u20841 \u20491 \u30446 \u27161 \u19978 \u20840 \u21147 \u25512 \u36914 \u65292 \u20999 \u21247 \u22240 \u26049 \u20154 \u38620 \u38899 \u32780 \u29494 \u35947 \u65292 \u20027 \u21205 \u20986 \u25802 \u21487 \u26395 \u36814 \u20358 \u20339 \u38899 \u12290 `\
+            : grade === '\uc0\u20013 '\
+            ? `\uc0\u27492 \u20107 \u30446 \u21069 \u34389 \u26044 \u12300 \u20808 \u31337 \u24460 \u36914 \u12301 \u30340 \u37278 \u37312 \u38542 \u27573 \u12290 \u38614 \u28982 \u30701 \u26399 \u20839 \u26410 \u24517 \u19968 \u27493 \u21040 \u20301 \u65292 \u20294 \u21482 \u35201 \u25353 \u37096 \u23601 \u29677 \u35036 \u40778 \u30701 \u26495 \u12289 \u36991 \u38283 \u36942 \u24230 \u36010 \u24515 \u25110 \u24773 \u32210 \u21270 \u27770 \u23450 \u65292 \u20013 \u24460 \u26399 \u33258 \u28982 \u26371 \u28014 \u29694 \u26356 \u20339 \u30340 \u31361 \u30772 \u21475 \u12290 `\
+            : `\uc0\u27492 \u20107 \u30524 \u21069 \u26263 \u34255 \u35722 \u25976 \u25110 \u36039 \u35338 \u26410 \u26126 \u26391 \u20043 \u34389 \u65292 \u36554 \u20844 \u24314 \u35696 \u20320 \u26283 \u32233 \u20489 \u20419 \u31805 \u32004 \u12289 \u22823 \u38989 \u25237 \u20837 \u25110 \u27491 \u38754 \u34909 \u31361 \u65292 \u20808 \u29992  1 \u33267  2 \u20491 \u26376 \u35264 \u23519 \u23616 \u21218 \u33287 \u26680 \u23526 \u32048 \u31680 \u65292 \u23432 \u20303 \u24213 \u27683 \u23601 \u26159 \u26368 \u22909 \u30340 \u36111 \u38754 \u12290 `);\
+      \} else \{\
+        const topicTemplates = \{\
+          \uc0\u20107 \u26989 : \{\
+            \uc0\u19978 : '\u32887 \u22580 \u34920 \u29694 \u26131 \u29554 \u19978 \u21496 \u33287 \u22296 \u38538 \u36062 \u35672 \u65292 \u36969 \u21512 \u29229 \u21462 \u20027 \u23566 \u27402 \u12289 \u25552 \u20132 \u26032 \u26041 \u26696 \u25110 \u37096 \u32626 \u36681 \u32887 \u21319 \u32026 \u65292 \u25226 \u25569 \u30070 \u19979 \u32882 \u21218 \u22823 \u23637 \u25331 \u33139 \u12290 ',\
+            \uc0\u20013 : '\u20107 \u26989 \u23452 \u12300 \u31337 \u20013 \u27714 \u36914 \u12301 \u65292 \u20808 \u25226 \u25163 \u19978 \u26680 \u24515 \u20219 \u21209 \u20570 \u21040 \u28404 \u27700 \u19981 \u28431 \u65292 \u20999 \u24524 \u25458 \u20837 \u36774 \u20844 \u23460 \u26159 \u38750 \u65307 \u33287 \u23526 \u24185 \u22411 \u22821 \u20276 \u21512 \u20316 \u26368 \u33021 \u20986 \u25104 \u26524 \u12290 ',\
+            \uc0\u19979 : '\u24037 \u20316 \u26131 \u36935 \u31361 \u30332 \u38459 \u28399 \u25110 \u28317 \u36890 \u35492 \u26371 \u65292 \u37325 \u35201 \u27770 \u23450 \u33287 \u36339 \u27133 \u23452 \u20877 \u19977 \u35413 \u20272 \u65292 \u20808 \u20445 \u30041 \u23526 \u21147 \u33287 \u32000 \u37636 \u24977 \u25818 \u65292 \u38748 \u24453 \u39080 \u28010 \u36942 \u24460 \u20877 \u22294 \u30332 \u23637 \u12290 '\
+          \},\
+          \uc0\u23416 \u26989 : \{\
+            \uc0\u19978 : '\u24605 \u32210 \u28165 \u26224 \u12289 \u32771 \u36939 \u20136 \u36890 \u65292 \u28331 \u32722 \u20107 \u21322 \u21151 \u20493 \u65307 \u36969 \u21512 \u25361 \u25136 \u39640 \u38627 \u24230 \u31185 \u30446 \u25110 \u37325 \u35201 \u32771 \u26680 \u65292 \u20445 \u25345 \u23560 \u27880 \u26377 \u26395 \u21517 \u21015 \u21069 \u33541 \u12290 ',\
+            \uc0\u20013 : '\u23416 \u26989 \u38656 \u38752 \u26085 \u31309 \u26376 \u32047 \u35211 \u30495 \u31456 \u65292 \u20999 \u24524 \u33256 \u26178 \u25265 \u20315 \u33139 \u25110 \u24515 \u28014 \u27683 \u36481 \u65307 \u24314 \u31435 \u22266 \u23450 \u35079 \u32722 \u31680 \u22863 \u33287 \u35531 \u25945 \u33391 \u24107 \u30410 \u21451 \u65292 \u25104 \u32318 \u33258 \u28982 \u31337 \u27493 \u19978 \u25562 \u12290 ',\
+            \uc0\u19979 : '\u36817 \u26399 \u23481 \u26131 \u20998 \u24515 \u25110 \u22240 \u22739 \u21147 \u24433 \u38911 \u30332 \u25582 \u65292 \u23452 \u28187 \u23569 \u28961 \u35586 \u27604 \u36611 \u65292 \u22238 \u27512 \u22522 \u30990 \u27010 \u24565 \u36880 \u19968 \u25286 \u35299 \u65292 \u35519 \u25972 \u20316 \u24687 \u21453 \u32780 \u33021 \u31337 \u20303 \u34920 \u29694 \u12290 '\
+          \},\
+          \uc0\u20581 \u24247 : \{\
+            \uc0\u19978 : '\u27683 \u34880 \u28472 \u26106 \u12289 \u31934 \u31070 \u29245 \u26391 \u65292 \u33509 \u26377 \u33290 \u24739 \u20134 \u21576 \u24247 \u24489 \u36681 \u22909 \u20043 \u35937 \u65307 \u20445 \u25345 \u35215 \u24459 \u36939 \u21205 \u33287 \u24841 \u24555 \u24515 \u22659 \u65292 \u36523 \u24515 \u33021 \u37327 \u21487 \u25345 \u32396 \u25552 \u21319 \u12290 ',\
+            \uc0\u20013 : '\u20581 \u24247 \u22823 \u39636 \u24179 \u31337 \u65292 \u20294 \u38920 \u30041 \u24847 \u21214 \u36920 \u22833 \u34913 \u12289 \u30561 \u30496 \u36074 \u32032 \u21450 \u33144 \u32963 \u23567 \u27611 \u30149 \u65307 \u20999 \u24524 \u29100 \u22812 \u30828 \u25744 \u65292 \u36969 \u26178 \u25918 \u39686 \u26377 \u21161 \u32173 \u25345 \u20803 \u27683 \u12290 ',\
+            \uc0\u19979 : '\u36523 \u39636 \u30332 \u20986 \u30130 \u21214 \u35686 \u34399 \u65292 \u23452 \u29305 \u21029 \u25552 \u38450 \u36942 \u21214 \u12289 \u33290 \u30142 \u24489 \u30332 \u25110 \u33311 \u36554 \u23567 \u24847 \u22806 \u65307 \u22914 \u26377 \u19981 \u36969 \u25033 \u21450 \u26089 \u27714 \u37291 \u35519 \u29702 \u65292 \u20999 \u33707 \u35569 \u30142 \u24524 \u37291 \u12290 '\
+          \},\
+          \uc0\u24863 \u24773 : \{\
+            \uc0\u19978 : '\u26691 \u33457 \u33287 \u20154 \u32227 \u20465 \u26106 \u65281 \u21934 \u36523 \u32773 \u26377 \u26395 \u22312 \u27491 \u21521 \u22580 \u21512 \u36935 \u35211 \u22865 \u21512 \u23565 \u35937 \u65307 \u24050 \u26377 \u20276 \u20406 \u32773 \u24863 \u24773 \u21319 \u28331 \u65292 \u36969 \u21512 \u22374 \u35488 \u35215 \u21123 \u26410 \u20358 \u12290 ',\
+            \uc0\u20013 : '\u24863 \u24773 \u35611 \u27714 \u32784 \u24515 \u33287 \u25563 \u20301 \u24605 \u32771 \u65292 \u20999 \u24524 \u22240 \u23567 \u20107 \u24847 \u27683 \u29992 \u20107 \u25110 \u36629 \u20449 \u27969 \u35328 \u65307 \u22810 \u19968 \u20221 \u28331 \u21644 \u28317 \u36890 \u65292 \u35492 \u26371 \u33258 \u26371 \u24930 \u24930 \u20912 \u37323 \u12290 ',\
+            \uc0\u19979 : '\u24863 \u24773 \u26131 \u29983 \u27874 \u25240 \u25110 \u36935 \u19978 \u19981 \u21512 \u25293 \u23565 \u35937 \u65292 \u20999 \u24524 \u21193 \u24375 \u36814 \u21512 \u25110 \u20489 \u20419 \u25237 \u20837 \u65307 \u20808 \u25226 \u33258 \u24049 \u29031 \u39015 \u22909 \u12289 \u37328 \u28165 \u24213 \u32218 \u65292 \u21453 \u32780 \u33021 \u36991 \u38283 \u24773 \u20663 \u12290 '\
+          \},\
+          \uc0\u36001 \u36939 : \{\
+            \uc0\u19978 : '\u27491 \u36001 \u31337 \u20581 \u12289 \u20559 \u36001 \u20134 \u26377 \u23567 \u21916 \u65292 \u36942 \u24448 \u30340 \u23560 \u26989 \u25237 \u20837 \u38283 \u22987 \u36681 \u21270 \u28858 \u23526 \u36074 \u25910 \u30410 \u65307 \u20056 \u21218 \u29702 \u36001 \u20043 \u39192 \u35352 \u24471 \u35211 \u22909 \u23601 \u25910 \u12289 \u30041 \u26377 \u39192 \u35029 \u12290 ',\
+            \uc0\u20013 : '\u36001 \u36939 \u20197 \u27491 \u36001 \u28858 \u20027 \u65292 \u23452 \u37327 \u20837 \u28858 \u20986 \u12289 \u33139 \u36367 \u23526 \u22320 \u32047 \u31309 \u65292 \u20999 \u24524 \u32893 \u20449 \u39640 \u22238 \u22577 \u20659 \u32862 \u25110 \u30450 \u30446 \u36319 \u39080 \u25237 \u27231 \u12290 ',\
+            \uc0\u19979 : '\u36001 \u24235 \u26131 \u26377 \u38989 \u22806 \u38283 \u25903 \u25110 \u30772 \u36001 \u39080 \u38570 \u65292 \u29694 \u38542 \u27573 \u26368 \u23452 \u12300 \u29694 \u37329 \u28858 \u29579 \u12301 \u12289 \u22196 \u25511 \u39640 \u39080 \u38570 \u25237 \u36039 \u33287 \u20511 \u36024 \u65292 \u23432 \u20303 \u26412 \u37329 \u21363 \u28858 \u19978 \u31574 \u12290 '\
+          \}\
+        \};\
+        topicAnalysis = (topicTemplates[state.topic] || topicTemplates.\uc0\u20107 \u26989 )[grade];\
+      \}\
+      document.getElementById('result-topic-title').textContent = topicTitle;\
+      document.getElementById('result-topic-analysis').textContent = topicAnalysis;\
+\
+      document.getElementById('result-timeline').textContent =\
+        `\uc0\u27714 \u31844 \u30070 \u26085 \u28858 \u12304 $\{formatZhDate(today)\}\u12305 \u65288 $\{todayYearGZ.ganZhi\}$\{todayYearGZ.zodiac\}\u24180 \u65294 \u26085 \u26609  $\{todayDayGZ.ganZhi\}\u65292 \u26085 \u27683 \u23660 \u12300 $\{todayDayGZ.element\}\u12301 \u65289 \u65292 ` +\
+        `\uc0\u33287 \u26412 \u31844 \u12300 $\{lotElement\}\u12301 \u34892 \u24418 \u25104 \u12304 $\{relToday.rel\}\u12305 \u20043 \u35937 \u65306 $\{relToday.desc\} ` +\
+        `\uc0\u23637 \u26395 \u19979 \u19968 \u24180 \u27969 \u24180 \u65288 $\{formatZhDate(nextYearDate)\}\u65292 \u21363 \u20170 \u26085 \u36215 \u35336  365 \u26085 \u24460 \u65289 \u65292 \u26178 \u20540 \u12304 $\{nextYearGZ.ganZhi\}$\{nextYearGZ.zodiac\}\u24180 \u12305 \u65292 \u27969 \u24180 \u22825 \u24178 \u23660 \u12300 $\{nextYearGZ.element\}\u12301 \u65292 ` +\
+        `\uc0\u33287 \u26412 \u31844 \u21576 \u29694 \u12304 $\{relNext.rel\}\u12305 \u26684 \u23616 \u65306 $\{relNext.desc\}`;\
+\
+      document.getElementById('result-wuxing-grid').innerHTML = `\
+        <div class="wuxing-item"><strong>\uc0\u26412 \u31844 \u20116 \u34892 \u65295 \u30070 \u26085 \u26085 \u27683 </strong>$\{lotElement\}\u34892  \u65295  $\{todayDayGZ.ganZhi\}\u26085 \u65288 $\{todayDayGZ.element\}\u65289 </div>\
+        <div class="wuxing-item"><strong>\uc0\u19979 \u19968 \u24180 \u27969 \u24180 \u65288 +365\u26085 \u65289 </strong>$\{nextYearGZ.ganZhi\}$\{nextYearGZ.zodiac\}\u24180 \u65288 $\{nextYearGZ.element\}\u34892 \u65289 </div>\
+        <div class="wuxing-item"><strong>\uc0\u21916 \u29992 \u38283 \u36939 \u20116 \u34892 \u33287 \u33394 \u31995 </strong>\u35036 \u12300 $\{luckyElement\}\u12301 \u12539 $\{luckyInfo.color\}</div>\
+        <div class="wuxing-item"><strong>\uc0\u38283 \u36939 \u26041 \u20301 \u33287 \u24184 \u36939 \u25976 \u23383 </strong>$\{luckyInfo.dir\}\u12539 \u25976 \u23383  $\{luckyInfo.num\}</div>\
+      `;\
+\
+      const adviceList = grade === '\uc0\u19978 '\
+        ? [\
+            `\uc0\u12304 \u20056 \u21218 \u20652 \u26106 \u12305 \u26410 \u20358 \u19977 \u20491 \u26376 \u23660 \u38918 \u39080 \u31383 \u21475 \u26399 \u65292 \u23452 \u22810 \u31359 \u25140 \u12300 $\{luckyInfo.color\}\u12301 \u20803 \u32032 \u65292 \u20006 \u25226 \u37325 \u35201 \u27770 \u31574 \u25110 \u27965 \u35527 \u23433 \u25490 \u22312 \u12300 $\{luckyInfo.dir\}\u12301 \u26041 \u20301 \u23637 \u38283 \u12290 `,\
+            `\uc0\u12304 \u20116 \u34892 \u21161 \u36939 \u12305 \u21487 \u26044 \u26360 \u26700 \u25110 \u23458 \u24307 \u25850 \u25918 $\{luckyInfo.item\}\u65292 \u20197 \u29983 \u26106 \u26412 \u31844 \u12300 $\{lotElement\}\u12301 \u34892 \u27683 \u22580 \u65292 \u24310 \u32396 \u22909 \u36939 \u33267  $\{nextYearGZ.ganZhi\} \u24180 \u12290 `,\
+            `\uc0\u12304 \u23432 \u25104 \u35703 \u31119 \u12305 \u19978 \u31844 \u26368 \u24524 \u24471 \u24847 \u24536 \u24418 \u65292 \u34892 \u20107 \u20445 \u25345 \u35609 \u36956 \u33287 \u20998 \u20139 \u31119 \u28580 \u65288 \u22914 \u34892 \u21892 \u25424 \u21161 \u12289 \u24863 \u35613 \u36020 \u20154 \u65289 \u65292 \u31119 \u27683 \u33258 \u28982 \u32191 \u24310 \u19981 \u32085 \u12290 `\
+          ]\
+        : grade === '\uc0\u20013 '\
+        ? [\
+            `\uc0\u12304 \u31337 \u20013 \u21270 \u21513 \u12305 \u38754 \u23565 \u29494 \u35947 \u19981 \u27770 \u20043 \u20107 \u65292 \u23452 \u20808 \u20570 \u23567 \u35215 \u27169 \u39511 \u35657 \u20877 \u25844 \u22823 \u25237 \u20837 \u65292 \u36991 \u20813 \u22240 \u24613 \u26044 \u27714 \u25104 \u32780 \u37679 \u22833 \u21407 \u26412 \u30340 \u31337 \u20581 \u26684 \u23616 \u12290 `,\
+            `\uc0\u12304 \u20116 \u34892 \u35519 \u21644 \u12305 \u21892 \u29992 \u21916 \u29992 \u12300 $\{luckyElement\}\u12301 \u34892 \u21147 \u37327 \u65306 \u26085 \u24120 \u22810 \u25509 \u35320 \u12300 $\{luckyInfo.color\}\u12301 \u25110 \u37197 \u25140 $\{luckyInfo.item\}\u65292 \u26377 \u21161 \u24179 \u20239 \u24515 \u31070 \u12289 \u24341 \u20358 \u36020 \u20154 \u12290 `,\
+            `\uc0\u12304 \u27969 \u24180 \u20296 \u23616 \u12305 \u36317 \u38626  $\{nextYearGZ.ganZhi\}$\{nextYearGZ.zodiac\}\u24180 \u65288 +365\u26085 \u65289 \u26399 \u38291 \u65292 \u23452 \u25226 \u37325 \u24515 \u25918 \u22312 \u25552 \u21319 \u26680 \u24515 \u25216 \u33021 \u33287 \u26803 \u29702 \u20154 \u33032 \u65292 \u24453 \u26126 \u24180 \u27683 \u36939 \u36681 \u25563 \u26178 \u19968 \u33289 \u31361 \u30772 \u12290 `\
+          ]\
+        : [\
+            `\uc0\u12304 \u20808 \u23432 \u24460 \u25915 \u21270 \u35299 \u27861 \u12305 \u19979 \u31844 \u37325 \u22312 \u12300 \u36991 \u37586 \u33426 \u12289 \u38450 \u26263 \u28263 \u12301 \u65306 \u26410 \u20358  30 \u33267  60 \u26085 \u20839 \u36991 \u20813 \u34909 \u21205 \u36681 \u35722 \u12289 \u39640 \u39080 \u38570 \u25237 \u36039 \u25110 \u33287 \u20154 \u24847 \u27683 \u29229 \u22519 \u65292 \u20961 \u20107 \u30333 \u32025 \u40657 \u23383 \u26680 \u23526 \u28165 \u26970 \u12290 `,\
+            `\uc0\u12304 \u20116 \u34892 \u36890 \u38364 \u21270 \u29022 \u12305 \u20197 \u12300 $\{luckyElement\}\u12301 \u34892 \u20316 \u28858 \u35703 \u36523 \u36890 \u38364 \u33021 \u37327 \'97\'97\u22810 \u29992 \u12300 $\{luckyInfo.color\}\u12301 \u12289 \u38754 \u21521 \u12300 $\{luckyInfo.dir\}\u12301 \u38748 \u24515 \u25972 \u29702 \u24605 \u32210 \u65292 \u25110 \u37197 \u25140 $\{luckyInfo.item\}\u31337 \u23450 \u30913 \u22580 \u12290 `,\
+            `\uc0\u12304 \u36681 \u36939 \u31048 \u31119 \u24515 \u27861 \u12305 \u21487 \u38918 \u26178 \u37341 \u36681 \u21205 \u31070 \u22727 \u37329 \u39080 \u36554 \u35937 \u24501 \u12300 \u36681 \u36208 \u38459 \u28399 \u12289 \u36814 \u20358 \u36681 \u27231 \u12301 \u65292 \u22810 \u20316 \u21892 \u34892 \u33287 \u35215 \u24459 \u20316 \u24687 \u65292 \u21482 \u35201 \u31337 \u28193 \u30524 \u21069 \u38364 \u21345 \u65292 \u33267  $\{nextYearGZ.ganZhi\} \u24180 \u27969 \u24180 \u33258 \u26371 \u36814 \u20358 \u26611 \u26263 \u33457 \u26126 \u65281 `\
+          ];\
+\
+      document.getElementById('result-advice').innerHTML = adviceList.map((a) => `<li>$\{a\}</li>`).join('');\
+\
+      // \uc0\u20786 \u23384 \u32080 \u26524 \u32080 \u27083 \u65292 \u20379  PNG \u22294 \u21345 \u32362 \u35069 \u33287 \u20998 \u20139 \u20351 \u29992 \
+      state.lastResultData = \{\
+        num,\
+        numZh: numToChinese(num),\
+        grade,\
+        seal,\
+        motto,\
+        poemLines: lines,\
+        lotElement,\
+        todayStr: `$\{today.getFullYear()\}\uc0\u24180 $\{today.getMonth() + 1\}\u26376 $\{today.getDate()\}\u26085 `,\
+        todayDayGZ,\
+        nextYearStr: `$\{nextYearDate.getFullYear()\}\uc0\u24180 $\{nextYearDate.getMonth() + 1\}\u26376 $\{nextYearDate.getDate()\}\u26085 `,\
+        nextYearGZ,\
+        topic: state.topic,\
+        wishText,\
+        topicAnalysis,\
+        luckyElement,\
+        luckyInfo,\
+        adviceList\
+      \};\
+\
+      state.lastReportText = [\
+        `\uc0\u12304 \u27801 \u30000 \u36554 \u20844 \u24287  3D \u21205 \u28459 \u38728 \u31844 \u12305 \u31532 $\{numToChinese(num)\}\u31844 \u12539 $\{grade\}\u31844 \u65288 $\{seal\}\u65289 `,\
+        `\uc0\u31844 \u38988 \u65306 \u12300 $\{motto\}\u12301 `,\
+        `\uc0\u31844 \u35433 \u65306 $\{poem\}`,\
+        `\uc0\u27714 \u31844 \u26085 \u26399 \u65306 $\{formatZhDate(today)\}\u65288 $\{todayDayGZ.ganZhi\}\u26085 \u65289 `,\
+        `\uc0\u19979 \u19968 \u24180 \u27969 \u24180 \u65288 +365\u26085 \u65289 \u65306 $\{formatZhDate(nextYearDate)\}\u65288 $\{nextYearGZ.ganZhi\}$\{nextYearGZ.zodiac\}\u24180 \u65289 `,\
+        `\uc0\u25152 \u21839 \u20107 \u38917 \u65306 $\{state.topic\}$\{wishText && state.topic === '\u32156 \u21512 \u36939 \u21218 ' ? '\u65288 ' + wishText + '\u65289 ' : ''\}`,\
+        `\uc0\u26680 \u24515 \u31934 \u35299 \u65306 $\{gradeSummary\}`,\
+        `\uc0\u23560 \u23660 \u25209 \u26039 \u65306 $\{topicAnalysis\}`,\
+        `\uc0\u38283 \u36939 \u20116 \u34892 \u65306 \u21916 \u29992 \u12300 $\{luckyElement\}\u12301 \u65372 \u38283 \u36939 \u33394 \u65306 $\{luckyInfo.color\}\u65372 \u21513 \u26041 \u65306 $\{luckyInfo.dir\}\u65372 \u24184 \u36939 \u25976 \u65306 $\{luckyInfo.num\}`,\
+        `\uc0\u24314 \u35696 \u65306 $\{adviceList.join(' ')\}`\
+      ].join('\\n');\
+\
+      els.page1.classList.add('hidden');\
+      els.page2.classList.add('show');\
+      document.getElementById('scroll-body').scrollTop = 0;\
+    \}\
+\
+    /* =========================================================================\
+       \uc0\u20845 \u12289 PNG \u25277 \u31844 \u32080 \u26524 \u22294 \u21345 \u32362 \u35069 \u24341 \u25806 \u65288 1080 \'d7 1620\u65292 \u23560 \u28858  IG / WhatsApp \u20778 \u21270 \u65289 \
+       ========================================================================= */\
+    function drawRoundRect(ctx, x, y, w, h, r) \{\
+      ctx.beginPath();\
+      ctx.moveTo(x + r, y);\
+      ctx.lineTo(x + w - r, y);\
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);\
+      ctx.lineTo(x + w, y + h - r);\
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);\
+      ctx.lineTo(x + r, y + h);\
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);\
+      ctx.lineTo(x, y + r);\
+      ctx.quadraticCurveTo(x, y, x + r, y);\
+      ctx.closePath();\
+    \}\
+\
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) \{\
+      const chars = Array.from(text);\
+      let line = '';\
+      let drawn = 0;\
+      for (let i = 0; i < chars.length; i++) \{\
+        const testLine = line + chars[i];\
+        if (ctx.measureText(testLine).width > maxWidth && line.length > 0) \{\
+          drawn++;\
+          if (drawn === maxLines && i < chars.length - 1) \{\
+            ctx.fillText(line.slice(0, -1) + '\'85', x, y);\
+            return y + lineHeight;\
+          \}\
+          ctx.fillText(line, x, y);\
+          line = chars[i];\
+          y += lineHeight;\
+        \} else \{\
+          line = testLine;\
+        \}\
+      \}\
+      if (line) \{\
+        ctx.fillText(line, x, y);\
+        y += lineHeight;\
+      \}\
+      return y;\
+    \}\
+\
+    // \uc0\u22312 \u22294 \u21345 \u21491 \u19978 \u35282 \u32362 \u35069 \u21487 \u24859 \u30340 \u21205 \u28459  Q \u29256 \u36554 \u20844 \u24509 \u31456 \
+    function drawChibiBadge(ctx, cx, cy, r) \{\
+      ctx.save();\
+      // \uc0\u22806 \u20809 \u29872 \
+      ctx.beginPath();\
+      ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);\
+      ctx.fillStyle = 'rgba(245, 201, 105, 0.25)';\
+      ctx.fill();\
+      // \uc0\u22291 \u24213 \
+      ctx.beginPath();\
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);\
+      ctx.fillStyle = '#7d1414';\
+      ctx.fill();\
+      ctx.lineWidth = 6;\
+      ctx.strokeStyle = '#f5c969';\
+      ctx.stroke();\
+\
+      // \uc0\u32005 \u32403 \u32718 \u27611 \
+      ctx.beginPath();\
+      ctx.moveTo(cx, cy - r * 0.92);\
+      ctx.lineTo(cx - 14, cy - r * 0.42);\
+      ctx.lineTo(cx + 14, cy - r * 0.42);\
+      ctx.closePath();\
+      ctx.fillStyle = '#e62929';\
+      ctx.fill();\
+\
+      // \uc0\u33225 \u34507 \
+      ctx.beginPath();\
+      ctx.arc(cx, cy + 12, r * 0.56, 0, Math.PI * 2);\
+      ctx.fillStyle = '#ffdfc4';\
+      ctx.fill();\
+      ctx.lineWidth = 4;\
+      ctx.strokeStyle = '#24100f';\
+      ctx.stroke();\
+\
+      // \uc0\u40643 \u37329 \u38957 \u30420 \
+      ctx.beginPath();\
+      ctx.arc(cx, cy + 6, r * 0.6, Math.PI, 0);\
+      ctx.fillStyle = '#f5c445';\
+      ctx.fill();\
+      ctx.stroke();\
+\
+      // \uc0\u32005 \u30420 \u32227 \u33287 \u23542 \u30707 \
+      ctx.fillStyle = '#d93026';\
+      ctx.fillRect(cx - r * 0.62, cy - 2, r * 1.24, 12);\
+      ctx.beginPath();\
+      ctx.arc(cx, cy - 12, 8, 0, Math.PI * 2);\
+      ctx.fillStyle = '#ff4242';\
+      ctx.fill();\
+\
+      // \uc0\u21205 \u28459 \u38617 \u30524  + \u39640 \u20809 \
+     .forEach((ox) => \{\
+        ctx.beginPath();\
+        ctx.ellipse(cx + ox, cy + 18, 7, 9, 0, 0, Math.PI * 2);\
+        ctx.fillStyle = '#241111';\
+        ctx.fill();\
+        ctx.beginPath();\
+        ctx.arc(cx + ox - 2, cy + 15, 2.8, 0, Math.PI * 2);\
+        ctx.fillStyle = '#ffffff';\
+        ctx.fill();\
+      \});\
+\
+      // \uc0\u33134 \u32005 \
+     .forEach((ox) => \{\
+        ctx.beginPath();\
+        ctx.ellipse(cx + ox, cy + 28, 7, 4, 0, 0, Math.PI * 2);\
+        ctx.fillStyle = 'rgba(255, 130, 145, 0.7)';\
+        ctx.fill();\
+      \});\
+\
+      // \uc0\u24494 \u31505 \u23567 \u39693 \u23376 \
+      ctx.beginPath();\
+      ctx.moveTo(cx - 10, cy + 36);\
+      ctx.lineTo(cx + 10, cy + 36);\
+      ctx.lineTo(cx, cy + 52);\
+      ctx.closePath();\
+      ctx.fillStyle = '#2a1816';\
+      ctx.fill();\
+\
+      ctx.restore();\
+    \}\
+\
+    async function generateFortuneCardPNG() \{\
+      const data = state.lastResultData;\
+      if (!data) return null;\
+\
+      if (document.fonts && document.fonts.ready) \{\
+        await document.fonts.ready;\
+      \}\
+\
+      const W = 1080;\
+      const H = 1620;\
+      const canvas = document.createElement('canvas');\
+      canvas.width = W;\
+      canvas.height = H;\
+      const ctx = canvas.getContext('2d');\
+\
+      // 1. \uc0\u23546 \u24287 \u28145 \u32005 \u37329 \u28472 \u23652 \u32972 \u26223 \
+      const bgGrad = ctx.createRadialGradient(W / 2, 320, 80, W / 2, H / 2, 1150);\
+      bgGrad.addColorStop(0, '#6b1d1d');\
+      bgGrad.addColorStop(0.55, '#3b1213');\
+      bgGrad.addColorStop(1, '#1c0809');\
+      ctx.fillStyle = bgGrad;\
+      ctx.fillRect(0, 0, W, H);\
+\
+      // \uc0\u32972 \u26223 \u26143 \u20809 \u37329 \u40670 \
+      for (let i = 0; i < 55; i++) \{\
+        const sx = (i * 197) % W;\
+        const sy = (i * 313) % H;\
+        const sr = 2 + (i % 4);\
+        ctx.beginPath();\
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);\
+        ctx.fillStyle = `rgba(255, 226, 138, $\{0.15 + (i % 5) * 0.08\})`;\
+        ctx.fill();\
+      \}\
+\
+      // 2. \uc0\u38617 \u23652 \u37329 \u37002 \u21367 \u36600 \u22806 \u26694 \
+      drawRoundRect(ctx, 38, 38, W - 76, H - 76, 36);\
+      ctx.lineWidth = 8;\
+      ctx.strokeStyle = '#f5c969';\
+      ctx.stroke();\
+\
+      drawRoundRect(ctx, 56, 56, W - 112, H - 112, 26);\
+      ctx.lineWidth = 3;\
+      ctx.strokeStyle = 'rgba(245, 201, 105, 0.55)';\
+      ctx.stroke();\
+\
+      // 3. \uc0\u38914 \u37096 \u29260 \u21310 \u27161 \u38988 \u33287  Q \u29256 \u36554 \u20844 \u24509 \u31456 \
+      ctx.fillStyle = '#f5c969';\
+      ctx.font = '900 54px "Noto Serif TC", serif';\
+      ctx.textAlign = 'left';\
+      ctx.fillText('\uc0\u27801 \u30000 \u36554 \u20844 \u24287 \u38728 \u31844 ', 96, 146);\
+\
+      ctx.fillStyle = '#ffe5ad';\
+      ctx.font = '700 26px "Noto Sans TC", sans-serif';\
+      ctx.fillText(`\uc0\u27714 \u31844 \u26085 \u26399 \u65306 $\{data.todayStr\}\u65288 $\{data.todayDayGZ.ganZhi\}\u26085 \u65289 `, 98, 194);\
+\
+      drawChibiBadge(ctx, W - 155, 152, 68);\
+\
+      // 4. \uc0\u23459 \u32025 \u20027 \u21345 \u24213 \
+      drawRoundRect(ctx, 84, 240, W - 168, 1245, 30);\
+      const paperGrad = ctx.createLinearGradient(0, 240, 0, 1485);\
+      paperGrad.addColorStop(0, '#fff9eb');\
+      paperGrad.addColorStop(1, '#f4dfaf');\
+      ctx.fillStyle = paperGrad;\
+      ctx.fill();\
+      ctx.lineWidth = 5;\
+      ctx.strokeStyle = '#b07b2c';\
+      ctx.stroke();\
+\
+      // 5. \uc0\u21513 \u20982 \u32005 \u37329 \u21360 \u31456  + \u31844 \u34399  + \u31844 \u38988 \
+      const sealColors = data.grade === '\uc0\u19978 '\
+        ? ['#cc2620', '#87100c']\
+        : data.grade === '\uc0\u20013 '\
+        ? ['#c77e16', '#8a5108']\
+        : ['#4f3f60', '#2b2036'];\
+\
+      const sGrad = ctx.createLinearGradient(125, 282, 125, 430);\
+      sGrad.addColorStop(0, sealColors[0]);\
+      sGrad.addColorStop(1, sealColors);\
+      drawRoundRect(ctx, 125, 282, 146, 146, 24);\
+      ctx.fillStyle = sGrad;\
+      ctx.fill();\
+      ctx.lineWidth = 6;\
+      ctx.strokeStyle = '#f7cf74';\
+      ctx.stroke();\
+\
+      ctx.fillStyle = '#fff6dc';\
+      ctx.font = '900 54px "Noto Serif TC", serif';\
+      ctx.textAlign = 'center';\
+      ctx.fillText(data.seal[0], 198, 344);\
+      ctx.fillText(data.seal, 198, 404);\
+\
+      ctx.textAlign = 'left';\
+      ctx.fillStyle = '#7d1414';\
+      ctx.font = '900 62px "Noto Serif TC", serif';\
+      ctx.fillText(`\uc0\u31532 $\{data.numZh\}\u31844 `, 300, 352);\
+\
+      // \uc0\u19978 /\u20013 /\u19979 \u31844 \u27161 \u31844 \
+      drawRoundRect(ctx, 645, 304, 190, 52, 26);\
+      ctx.fillStyle = '#8a1d19';\
+      ctx.fill();\
+      ctx.fillStyle = '#ffeaad';\
+      ctx.font = '800 28px "Noto Sans TC", sans-serif';\
+      ctx.textAlign = 'center';\
+      ctx.fillText(`$\{data.grade\}\uc0\u31844 \u12539 $\{data.seal\}`, 740, 340);\
+\
+      ctx.textAlign = 'left';\
+      ctx.fillStyle = '#6b451c';\
+      ctx.font = '800 32px "Noto Serif TC", serif';\
+      ctx.fillText(`\uc0\u12300 $\{data.motto\}\u12301 `, 298, 412);\
+\
+      // 6. \uc0\u22235 \u21477 \u31844 \u35433 \u21312 \u22602 \
+      drawRoundRect(ctx, 124, 464, W - 248, 286, 22);\
+      ctx.fillStyle = '#fffdf7';\
+      ctx.fill();\
+      ctx.lineWidth = 3;\
+      ctx.strokeStyle = '#d1a454';\
+      ctx.stroke();\
+\
+      ctx.fillStyle = '#3a1410';\
+      ctx.font = '900 44px "Noto Serif TC", serif';\
+      ctx.textAlign = 'center';\
+      data.poemLines.forEach((line, idx) => \{\
+        const punc = idx % 2 === 0 ? '\uc0\u65292 ' : idx === 1 ? '\u65307 ' : '\u12290 ';\
+        ctx.fillText(line + punc, W / 2, 528 + idx * 62);\
+      \});\
+\
+      // 7. \uc0\u25152 \u21839 \u20107 \u38917 \u33287 \u23560 \u26989 \u25209 \u26039 \
+      ctx.textAlign = 'left';\
+      ctx.fillStyle = '#8c1919';\
+      ctx.font = '900 31px "Noto Serif TC", serif';\
+      const topicHeader = data.topic === '\uc0\u32156 \u21512 \u36939 \u21218 ' ? '\u55356 \u57263  \u32156 \u21512 \u36939 \u21218 \u12539 \u36554 \u20844 \u25209 \u26039 ' : `\u55356 \u57263  \u25152 \u21839 \u12300 $\{data.topic\}\u12301 \u12539 \u36554 \u20844 \u25209 \u26039 `;\
+      ctx.fillText(topicHeader, 130, 808);\
+\
+      ctx.fillStyle = '#36201a';\
+      ctx.font = '500 27px "Noto Sans TC", sans-serif';\
+      wrapCanvasText(ctx, data.topicAnalysis, 130, 854, W - 260, 42, 4);\
+\
+      // 8. \uc0\u20116 \u34892 \u27969 \u24180 \u38283 \u36939 \u21345 \u29255 \u65288 2\'d72\u65289 \
+      const boxes = [\
+        \{ k: '\uc0\u26412 \u31844 \u20116 \u34892 \u65295 \u30070 \u26085 \u26085 \u27683 ', v: `$\{data.lotElement\}\u34892  \u65295  $\{data.todayDayGZ.ganZhi\}\u26085 \u65288 $\{data.todayDayGZ.element\}\u65289 ` \},\
+        \{ k: '\uc0\u19979 \u19968 \u24180 \u27969 \u24180 \u65288 +365\u26085 \u65289 ', v: `$\{data.nextYearGZ.ganZhi\}$\{data.nextYearGZ.zodiac\}\u24180 \u65288 $\{data.nextYearGZ.element\}\u34892 \u65289 ` \},\
+        \{ k: '\uc0\u21916 \u29992 \u38283 \u36939 \u20116 \u34892 \u33287 \u33394 \u31995 ', v: `\u35036 \u12300 $\{data.luckyElement\}\u12301 \u12539 $\{data.luckyInfo.color\}` \},\
+        \{ k: '\uc0\u38283 \u36939 \u21513 \u26041 \u33287 \u24184 \u36939 \u25976 \u23383 ', v: `$\{data.luckyInfo.dir\}\u12539 \u25976 \u23383  $\{data.luckyInfo.num\}` \}\
+      ];\
+      const boxW = (W - 260 - 20) / 2;\
+      const boxH = 104;\
+      boxes.forEach((b, i) => \{\
+        const col = i % 2;\
+        const row = Math.floor(i / 2);\
+        const bx = 130 + col * (boxW + 20);\
+        const by = 1046 + row * (boxH + 16);\
+        drawRoundRect(ctx, bx, by, boxW, boxH, 16);\
+        ctx.fillStyle = '#f6e4ba';\
+        ctx.fill();\
+        ctx.lineWidth = 2;\
+        ctx.strokeStyle = '#cfa35a';\
+        ctx.stroke();\
+\
+        ctx.fillStyle = '#8a1d19';\
+        ctx.font = '800 22px "Noto Sans TC", sans-serif';\
+        ctx.fillText(b.k, bx + 18, by + 38);\
+\
+        ctx.fillStyle = '#2e1814';\
+        ctx.font = '700 24px "Noto Sans TC", sans-serif';\
+        ctx.fillText(b.v, bx + 18, by + 78);\
+      \});\
+\
+      // 9. \uc0\u21152 \u24375 \u36939 \u21218 \u65295 \u21270 \u35299 \u24314 \u35696 \u31934 \u36984 \
+      ctx.fillStyle = '#8c1919';\
+      ctx.font = '900 30px "Noto Serif TC", serif';\
+      ctx.fillText('\uc0\u55358 \u56813  \u20116 \u34892 \u38283 \u36939 \u33287 \u21270 \u35299 \u25351 \u24341 ', 130, 1326);\
+\
+      ctx.fillStyle = '#36201a';\
+      ctx.font = '500 25px "Noto Sans TC", sans-serif';\
+      const shortAdvice = data.adviceList[0] + ' ' + data.adviceList;\
+      wrapCanvasText(ctx, shortAdvice, 130, 1368, W - 260, 38, 3);\
+\
+      // 10. \uc0\u24213 \u37096 \u31805 \u21517 \u33287 \u31069 \u39000 \
+      ctx.textAlign = 'center';\
+      ctx.fillStyle = '#f5c969';\
+      ctx.font = '700 26px "Noto Serif TC", serif';\
+      ctx.fillText('\uc0\u10022  \u35488 \u24515 \u27714 \u31844 \u12539 \u36939 \u36681 \u20094 \u22372 \u12539 \u27801 \u30000 \u36554 \u20844 \u24287  3D \u21205 \u28459 \u38728 \u31844 \u39208  \u10022 ', W / 2, H - 82);\
+\
+      const dataUrl = canvas.toDataURL('image/png');\
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));\
+      state.lastPngDataUrl = dataUrl;\
+      state.lastPngBlob = blob;\
+      return \{ dataUrl, blob, filename: `\uc0\u36554 \u20844 \u38728 \u31844 _\u31532 $\{data.num\}\u31844 _$\{data.seal\}.png` \};\
+    \}\
+\
+    function downloadPng(dataUrl, filename) \{\
+      const a = document.createElement('a');\
+      a.href = dataUrl;\
+      a.download = filename;\
+      document.body.appendChild(a);\
+      a.click();\
+      document.body.removeChild(a);\
+    \}\
+\
+    async function sharePngToSocial() \{\
+      const res = await generateFortuneCardPNG();\
+      if (!res) return;\
+      const shareText = `\uc0\u25105 \u22312 \u12300 \u27801 \u30000 \u36554 \u20844 \u24287  3D \u21205 \u28459 \u27714 \u31844 \u39208 \u12301 \u27714 \u24471 \u31532 $\{state.lastResultData.numZh\}\u31844 \u65288 $\{state.lastResultData.grade\}\u31844 \u12539 $\{state.lastResultData.seal\}\u65289 \u65281 \u12300 $\{state.lastResultData.motto\}\u12301 \u55356 \u57326 \u10024 `;\
+\
+      try \{\
+        const file = new File([res.blob], res.filename, \{ type: 'image/png' \});\
+        if (navigator.canShare && navigator.canShare(\{ files: [file] \})) \{\
+          await navigator.share(\{\
+            title: `\uc0\u36554 \u20844 \u38728 \u31844  \u31532 $\{state.lastResultData.numZh\}\u31844 `,\
+            text: shareText,\
+            files: [file]\
+          \});\
+          showToast('\uc0\u9989  \u24050 \u38283 \u21855 \u20998 \u20139 \u36984 \u21934 \u65292 \u27489 \u36814 \u30332 \u20296 \u21040  IG / WhatsApp\u65281 ');\
+          return;\
+        \}\
+      \} catch (err) \{\
+        if (err && err.name === 'AbortError') return;\
+      \}\
+\
+      // \uc0\u26700 \u38754 \u31471 \u25110 \u19981 \u25903 \u25588 \u27284 \u26696 \u20998 \u20139 \u30340 \u28687 \u35261 \u22120 \u65306 \u38283 \u21855 \u38928 \u35261 \u35222 \u31383  + \u33258 \u21205 \u19979 \u36617  + \u35079 \u35069 \u25991 \u23383 \
+      els.pngImg.src = res.dataUrl;\
+      els.pngModal.classList.add('show');\
+      downloadPng(res.dataUrl, res.filename);\
+      try \{\
+        await navigator.clipboard.writeText(shareText);\
+        showToast('\uc0\u55357 \u56764 \u65039  \u24050 \u19979 \u36617  PNG \u20006 \u35079 \u35069 \u20998 \u20139 \u25991 \u26696 \u65292 \u21487 \u30452 \u25509 \u19978 \u20659  IG / WhatsApp\u65281 ');\
+      \} catch \{\
+        showToast('\uc0\u55357 \u56764 \u65039  \u24050 \u29983 \u25104  PNG \u22294 \u21345 \u65292 \u21487 \u38263 \u25353 \u25110 \u30452 \u25509 \u20786 \u23384 \u24460 \u20998 \u20139 \u21040  IG / WhatsApp\u65281 ');\
+      \}\
+    \}\
+\
+    // \uc0\u31532 \u20108 \u29256 \u33287  PNG \u38928 \u35261 \u35222 \u31383 \u25353 \u37397 \u20107 \u20214 \
+    function closeResultAndReset() \{\
+      els.pngModal.classList.remove('show');\
+      els.page2.classList.remove('show');\
+      els.page1.classList.remove('hidden');\
+      resetShakeProgress();\
+      setBubble('\uc0\u24819 \u20877 \u21839 \u21478 \u19968 \u20214 \u20107 \u21966 \u65311 \u35352 \u20303 \u19968 \u20107 \u19968 \u31844 \u65292 \u35488 \u24515 \u40664 \u24565 \u20877 \u25622 \u31570 \u21568 \u65281 ');\
+    \}\
+    document.getElementById('btn-redraw').addEventListener('click', closeResultAndReset);\
+    document.getElementById('btn-close-modal').addEventListener('click', closeResultAndReset);\
+\
+    document.getElementById('btn-save-png').addEventListener('click', async () => \{\
+      showToast('\uc0\u55356 \u57256  \u27491 \u22312 \u32362 \u35069 \u23560 \u23660 \u39640 \u28165  PNG \u22294 \u21345 ...');\
+      const res = await generateFortuneCardPNG();\
+      if (!res) return;\
+      els.pngImg.src = res.dataUrl;\
+      els.pngModal.classList.add('show');\
+      downloadPng(res.dataUrl, res.filename);\
+      showToast('\uc0\u9989  PNG \u22294 \u21345 \u24050 \u29983 \u25104 \u65281 \u25163 \u27231 \u21487 \u38263 \u25353 \u22294 \u29255 \u20786 \u23384 \u21040 \u30456 \u31807 ');\
+    \});\
+\
+    document.getElementById('btn-share-png').addEventListener('click', sharePngToSocial);\
+\
+    document.getElementById('btn-download-now').addEventListener('click', () => \{\
+      if (!state.lastPngDataUrl || !state.lastResultData) return;\
+      downloadPng(\
+        state.lastPngDataUrl,\
+        `\uc0\u36554 \u20844 \u38728 \u31844 _\u31532 $\{state.lastResultData.num\}\u31844 _$\{state.lastResultData.seal\}.png`\
+      );\
+      showToast('\uc0\u11015 \u65039  \u24050 \u38283 \u22987 \u19979 \u36617  PNG \u22294 \u21345 \u65281 ');\
+    \});\
+    document.getElementById('btn-share-now').addEventListener('click', sharePngToSocial);\
+    document.getElementById('btn-close-png').addEventListener('click', () => \{\
+      els.pngModal.classList.remove('show');\
+    \});\
+\
+    document.getElementById('btn-copy').addEventListener('click', async () => \{\
+      try \{\
+        await navigator.clipboard.writeText(state.lastReportText);\
+        showToast('\uc0\u9989  \u24050 \u35079 \u35069 \u23436 \u25972 \u36554 \u20844 \u35299 \u31844 \u25991 \u23383 \u65281 ');\
+      \} catch \{\
+        showToast('\uc0\u35531 \u38263 \u25353 \u35299 \u31844 \u25991 \u23383 \u36914 \u34892 \u35079 \u35069 ');\
+      \}\
+    \});\
+\
+    /* =========================================================================\
+       \uc0\u19971 \u12289 3D \u21205 \u30059 \u20027 \u36852 \u22280 \u65288 Q \u29256 \u36554 \u20844 \u21628 \u21560 \u30504 \u30524 \u12289 \u31844 \u31570 \u29289 \u29702 \u25622 \u26179 \u12289 \u38728 \u31844 \u32233 \u32233 \u21319 \u36215 \u65289 \
+       ========================================================================= */\
+    const clock = new THREE.Clock();\
+    let blinkTimer = 0;\
+\
+    function animate() \{\
+      requestAnimationFrame(animate);\
+      const dt = Math.min(clock.getDelta(), 0.05);\
+      const t = clock.getElapsedTime();\
+\
+      cheKungGroup.position.y = 1.48 + Math.sin(t * 2.2) * 0.08 + state.cheKungCheer * Math.abs(Math.sin(t * 14)) * 0.18;\
+      cheKungGroup.rotation.y = Math.sin(t * 0.9) * 0.12;\
+      halo.rotation.z = t * 0.45;\
+      if (state.cheKungCheer > 0) state.cheKungCheer = Math.max(0, state.cheKungCheer - dt * 1.4);\
+\
+      blinkTimer += dt;\
+      const isBlinking = blinkTimer % 4.2 > 4.06;\
+      const eyeScaleY = isBlinking ? 0.12 : 1.0;\
+      eyeGroupL.scale.y = eyeScaleY;\
+      eyeGroupR.scale.y = eyeScaleY;\
+\
+      pinwheels.forEach((w) => \{\
+        w.rotation.z -= w.userData.spinSpeed;\
+        if (w.userData.spinSpeed > 0.035) \{\
+          w.userData.spinSpeed = Math.max(0.035, w.userData.spinSpeed - dt * 0.18);\
+        \}\
+      \});\
+\
+      altarGroup.traverse((obj) => \{\
+        if (obj.userData.isFlame) \{\
+          obj.scale.y = 0.92 + Math.sin(t * 18 + obj.position.x) * 0.14;\
+        \}\
+      \});\
+      smokeParticles.forEach((sp) => \{\
+        sp.position.y += sp.userData.speed;\
+        sp.position.x = sp.userData.baseX + Math.sin(t * 1.8 + sp.userData.phase) * 0.16;\
+        if (sp.position.y > 2.3) sp.position.y = -0.1;\
+      \});\
+\
+      sparkles.rotation.y = t * 0.08;\
+\
+      if (state.shakeEnergy > 0.01) \{\
+        const amp = state.shakeEnergy * 0.28;\
+        bucketPivot.rotation.z = Math.sin(t * 36) * amp;\
+        bucketPivot.rotation.x = Math.cos(t * 30) * (amp * 0.55);\
+        bucketPivot.position.y = -0.18 + Math.abs(Math.sin(t * 32)) * state.shakeEnergy * 0.14;\
+\
+        staticSticks.forEach((s, idx) => \{\
+          s.position.y = s.userData.baseY + Math.sin(t * 42 + idx) * state.shakeEnergy * 0.09;\
+        \});\
+\
+        state.shakeEnergy *= Math.pow(0.16, dt);\
+      \} else if (!state.gyroEnabled) \{\
+        bucketPivot.rotation.z *= 0.88;\
+        bucketPivot.rotation.x *= 0.88;\
+        bucketPivot.position.y += (-0.18 - bucketPivot.position.y) * 0.12;\
+      \}\
+\
+      if (state.stickRiseProgress > 0 && state.stickRiseProgress < 1) \{\
+        state.stickRiseProgress = Math.min(1, state.stickRiseProgress + dt * 0.68);\
+        const p = state.stickRiseProgress;\
+        const ease = 1 - Math.pow(1 - p, 3);\
+        heroStick.position.y = 0.55 + ease * 1.65;\
+        heroStick.position.z = 0.25 + ease * 0.85;\
+        heroStick.rotation.x = ease * 0.42;\
+        heroStick.rotation.z = Math.sin(p * Math.PI) * 0.18;\
+\
+        if (state.stickRiseProgress >= 1) \{\
+          setTimeout(() => showFortuneResult(), 260);\
+        \}\
+      \}\
+\
+      renderer.render(scene, camera);\
+    \}\
+    animate();\
+\
+    window.addEventListener('resize', () => \{\
+      camera.aspect = window.innerWidth / window.innerHeight;\
+      camera.updateProjectionMatrix();\
+      renderer.setSize(window.innerWidth, window.innerHeight);\
+    \});\
+\
+    updateWishCounter();\
+  </script>\
+</body>\
+</html>\
+}
